@@ -49,13 +49,30 @@ function pool(c=spotContext(G.state==='idle'?castDistance():G.distance)){
 }
 function biteRate(){return S.mode==='float'?.078:.018;}
 function caughtSoFar(){return Object.values(S.book).reduce((sum,row)=>sum+row.count,0);}
+function bayOutlook(context){
+ const choices=pool(context),total=choices.reduce((sum,row)=>sum+row.w,0);
+ const activity=clamp(.57+total*.55,.57,1.8)*bayDensity[context.hab];
+ const lead=choices.reduce((best,row)=>!best||row.w>best.w?row:best,null);
+ const note=!lead?'当前钩饵无目标鱼':(activity>=1.15?'鱼口较密':activity>=.8?'鱼口一般':'鱼口较稀')+
+  ' · '+(lead.w/total>=.55?'常见 '+lead.f.name:'鱼种较杂');
+ return {choices,activity,note};
+}
+function landingHint(context){
+ const where=habitatName(context.hab,S.water,context.spot??S.spot)+' · '+context.depth.toFixed(1)+' m';
+ return where+' · '+(bayFishing()?bayOutlook(context).note:compatible().length?'当前钩饵可吸引 '+compatible().length+' 种鱼':'当前钩饵无目标鱼');
+}
+function syncLandingHint(){
+ const info=G.state!=='idle'&&G.castNote;
+ $('fit').textContent=info?'本竿 · '+habitatName(info.hab,S.water,info.spot)+' · '+info.depth.toFixed(1)+' m'+(info.outlook?' · '+info.outlook:''):'预计落点 · '+landingHint(spotContext());
+ $('fit').dataset.hour=String(Math.floor(S.time/60));
+}
 function scheduleBite(){
  const gentle=caughtSoFar()<3;
- const context=spotContext(castDistance()),choices=bayFishing()?pool(context):null;
- const activity=choices?clamp(.57+choices.reduce((sum,row)=>sum+row.w,0)*.55,.57,1.8)*bayDensity[context.hab]:1;
- const rate=biteRate()*activity;
+ const outlook=bayFishing()?bayOutlook(spotContext()):null;
+ const choices=outlook?.choices??null;
+ const rate=biteRate()*(outlook?.activity??1);
  const seconds=gentle?3+Math.random()*3:Math.min(choices?125:85,3-Math.log(Math.max(.0001,1-Math.random()))/rate);
- return {gentle,seconds,choices};
+ return {gentle,seconds,choices,note:outlook?.note??''};
 }
 function rollFish(choices=pool()){
  const cap=hookCapacity();

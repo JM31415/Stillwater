@@ -292,6 +292,16 @@ check('bay habitat and bait change both its waiting time and its species mix', `
   return grass.seconds<deep.seconds&&grass.share<.1&&deep.share>.7&&larva.seconds<deep.seconds&&larva.share>deep.share;
  }finally{Math.random=random;}
 })()`);
+check('the bay preview uses the same fish outlook saved with the cast', `(()=>{
+ S=defaults();S.time=420;S.hook=1;S.power=85;G.target={x:.62,y:.49};
+ G.practice=null;modalType='';started=true;idle();
+ const preview=$('fit').textContent;
+ if(!preview.includes('远岸深坎')||!preview.includes('常见 欧鳊'))return false;
+ cast();
+ const castPreview=$('fit').textContent;
+ S.time=12*60;syncLandingHint();
+ return castPreview===$('fit').textContent&&G.castNote.outlook.includes('欧鳊')&&G.biteChoices.some(row=>row.f.id==='bream');
+})()`);
 check('mixed rack preserves bite time, gear and location through reverse landing and reload', `(()=>{
  S=defaults();slot=0;parked.fill(null);modalType='';started=true;
  for(const [i,x,method] of [[0,.32,'bottom'],[1,.6,'bottom'],[2,.8,'float']]){
