@@ -265,9 +265,20 @@ check('rod stroke holds distance until lowered and leaves line for the reel', `(
  for(let i=0;i<15;i++)fightStep(.03);
  if(G.distance>=start||G.reelSpeed!==0||G.raisedLine<=0)return false;
  const gained=G.raisedLine;G.lift=false;fightStep(.02);
- if(!(G.looseLine>0&&G.looseLine<=gained))return false;
+ if(!(G.raisedLine>0&&G.raisedLine<gained))return false;
+ for(let i=0;i<25&&G.raisedLine>0;i++)fightStep(.02);
+ if(!(G.raisedLine===0&&G.looseLine>0&&G.looseLine<=gained))return false;
  G.hold=true;for(let i=0;i<30&&G.looseLine>0;i++)fightStep(.02);
  return G.looseLine===0&&G.raisedLine===0;
+})()`);
+check('repeated short pumps cannot accumulate lift beyond one rod stroke', `(()=>{
+ setupFight('bottom',.3);G.hold=false;
+ for(let j=0;j<5;j++){
+  G.lift=true;for(let i=0;i<12;i++)fightStep(.025);
+  G.lift=false;fightStep(.025);
+  if(G.raisedLine>1.95)return false;
+ }
+ return G.state==='fight'&&G.raisedLine>0;
 })()`);
 check('exhaustion shortens the run', `(()=>{
  const runs=[1,.1].map(energy=>{setupFight('bottom',2);G.energy=energy;G.surge=0;fightStep(.02);return G.surgeTime;});
