@@ -420,6 +420,15 @@ check('a sideways swim moves the entry point and loads the line less than an out
  return left.thrust===out.thrust&&out.thrust===right.thrust&&out.load>left.load+.5
   &&left.side<0&&right.side>0&&Math.abs(left.side+right.side)<1e-9;
 })()`);
+check('hand-rod footwork and a loose line do not carry the old lift into retension', `(()=>{
+ setupFight('float',4.5);G.castLength=5.2;G.distance=4.2;G.looseLine=.8;G.liftTime=1;G.swimHeading=Math.PI/2;
+ G.hold=false;G.walkTarget=.8;
+ fightStep(.05,false,Math.PI/2);
+ if(!(G.looseLine>.8&&G.position>0&&G.liftTime===0&&G.lineOut===5.2))return false;
+ G.walkTarget=G.position;G.hold=true;
+ G.looseLine=.04;fightStep(.05,false,Math.PI/2);
+ return G.looseLine===0&&G.reelSpeed<1.5&&G.liftTime===0&&G.lineOut===5.2&&G.outSpeed===0;
+})()`);
 check('a fixed line goes slack on an inward swim and tightens when the fish swims back out', `(()=>{
  setupFight('float',1);G.hold=false;G.swimHeading=2.08;
  const before=G.distance;for(let i=0;i<8;i++)fightStep(.05,false,2.08);
