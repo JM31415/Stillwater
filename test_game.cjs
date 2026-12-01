@@ -335,6 +335,18 @@ check('base sells spare catch and fulfils the saved bream order exactly once', `
  market('deliver');S=clean(JSON.parse(localStorage.getItem(KEY)));market('deliver');
  return S.breamOrderDone&&S.keep.length===0&&S.money===cash+total+90;
 })()`);
+check('keepnet bulk sale preserves the cheapest eligible order fish and reports other sales', `(()=>{
+ S=defaults();S.keep=[
+  {id:'order',species:'bream',weight:.47,value:20,water:0},
+  {id:'spare',species:'bream',weight:.67,value:35,water:0},
+  {id:'roach',species:'roach',weight:.25,value:12,water:0}
+ ];
+ keeper();const before=$('content').innerHTML;
+ if(!before.includes('出售其余 2 条 · ₽ 47')||!before.includes('已预留交货'))return false;
+ const receipt=sellMarketFish();keeper();
+ return receipt.includes('₽47')&&S.money===197&&S.keep.length===1&&S.keep[0].id==='order'
+ &&!$('content').innerHTML.includes('data-sell-all')&&$('content').innerHTML.includes('去基地交货');
+})()`);
 check('older save can start order and leave base with a bottom rig for the dropoff', `(()=>{
  const old=defaults();delete old.breamOrderDone;old.money=410;S=clean(old);base();depart('bottom');
  return !S.breamOrderDone&&S.money===410&&S.spot===2&&S.hook===1&&S.mode==='bottom'&&!modalType&&spotContext().hab==='hole';
