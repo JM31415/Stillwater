@@ -394,6 +394,21 @@ check('a fixed line goes slack on an inward swim and tightens when the fish swim
  for(let i=0;i<40;i++)fightStep(.05,false,0);
  return G.looseLine===0&&G.load>0&&G.lineOut===G.castLength&&G.outSpeed===0;
 })()`);
+check('a new hand-rod angler sees matching advice and a next step on the first catch', `(()=>{
+ S=defaults();G.practice=null;G.fish=null;start();
+ if(S.mode!=='float'||!$('log').innerHTML.includes('漂尖轻颤'))return false;
+ S.book.crucian={count:1,best:.24};
+ S.pending={species:'crucian',weight:.24,value:8,water:0};
+ showResult();
+ return $('content').innerHTML.includes('带回基地出售并查看鱼市收购单');
+})()`);
+check('shop previews the equipped and next gear stats and the rack uses the cast habitat name', `(()=>{
+ setupFight('bottom',1);G.state='idle';S.water=0;S.spot=0;shop();
+ const shown=$('content').innerHTML;
+ if(!shown.includes('最大泄力 2 → 4 kgf')||!shown.includes('轮机构承载 3.5 → 4.73 kgf')||S.gear.reel!==0)return false;
+ closeModal();G.state='wait';G.castNote={hab:'silt',depth:2.2,spot:0};rigHUD();rackLabels();
+ return $('telemetry').textContent.includes('开阔泥底')&&$('slot'+slot).textContent.includes('开阔泥底');
+})()`);
 if(process.argv.includes('--fish-trace')){
  const rows=run(`(()=>{
   const rows=[];

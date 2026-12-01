@@ -301,11 +301,17 @@ function depart(mode){
  G.target=bottom?{x:.64,y:.48}:{x:.32,y:.65};G.aimUntil=Date.now()+2200;
  closeModal();idle('抵达'+WATERS[S.water].spots[S.spot]+'，'+(bottom?'10 号钩底竿':'16 号钩手竿')+'已就绪。');save();
 }
-function shop(){let html='<div class="tabs"><button data-menu="base">回基地柜台</button></div><p class="note">余额 ₽ '+S.money.toFixed(0)+' · 装备按档升级，购买后自动装配。拟饵可重复使用，蚯蚓免费，其他普通饵每竿消耗一份。</p><div class="tabs"><button data-shop-tab="gear" class="'+(shopTab==='gear'?'active':'')+'">钓具升级</button><button data-shop-tab="bait" class="'+(shopTab==='bait'?'active':'')+'">饵料补给</button></div><div class="cards">';if(shopTab==='gear')for(const [key,list]of Object.entries(GEAR)){const n=S.gear[key],next=list[n+1];html+='<div class="tile"><span class="english">'+{rod:'ROD',reel:'REEL',line:'LINE'}[key]+'</span><h3>'+list[n][0]+'</h3><p>'+{rod:'竿控能力影响鱼的疲劳与回收效率。',reel:'更顺滑的卷线器提高收线速度。',line:'鱼线承载决定大鱼带来的负载压力。'}[key]+'</p>'+(next?'<p>下一档：'+next[0]+'</p><button data-buy-gear="'+key+'" '+(S.money<next[1]?'disabled':'')+'>升级 · ₽ '+next[1]+'</button>':'<p class="price">已达最高档</p>')+'</div>';}else for(const k of ['bread','corn','larva'])html+='<div class="tile"><h3>'+BAITS[k][0]+'</h3><p>持有 '+S.baitStock[k]+' 份 · 每包 20 份</p><button data-buy-bait="'+k+'" '+(S.money<BAITS[k][1]*20?'disabled':'')+'>购买 · ₽ '+BAITS[k][1]*20+'</button></div>';html+='</div><p class="note">免费救济：当现金低于 ₽ 10 且普通饵料全部耗尽时，可领取 15 份蚯蚓；返回白桦湖免费。</p><button data-rescue>领取应急鱼饵</button>';openModal('shop','湖畔商店',html);}
+function shop(){let html='<div class="tabs"><button data-menu="base">回基地柜台</button></div><p class="note">余额 ₽ '+S.money.toFixed(0)+' · 装备按档升级，购买后自动装配。拟饵可重复使用，蚯蚓免费，其他普通饵每竿消耗一份。</p><div class="tabs"><button data-shop-tab="gear" class="'+(shopTab==='gear'?'active':'')+'">钓具升级</button><button data-shop-tab="bait" class="'+(shopTab==='bait'?'active':'')+'">饵料补给</button></div><div class="cards">';if(shopTab==='gear')for(const [key,list]of Object.entries(GEAR)){const n=S.gear[key],next=list[n+1];html+='<div class="tile"><span class="english">'+{rod:'ROD',reel:'REEL',line:'LINE'}[key]+'</span><h3>'+list[n][0]+'</h3><p>'+{rod:'提高竿体承载，重载时有更多余量。',reel:'更顺滑的卷线器提高收线速度。',line:'鱼线承载决定大鱼带来的负载压力。'}[key]+'</p>'+(next?'<p>下一档：'+next[0]+'</p><p>'+gearUpgradeStats(key,n+1)+'</p><button data-buy-gear="'+key+'" '+(S.money<next[1]?'disabled':'')+'>升级 · ₽ '+next[1]+'</button>':'<p class="price">已达最高档</p>')+'</div>';}else for(const k of ['bread','corn','larva'])html+='<div class="tile"><h3>'+BAITS[k][0]+'</h3><p>持有 '+S.baitStock[k]+' 份 · 每包 20 份</p><button data-buy-bait="'+k+'" '+(S.money<BAITS[k][1]*20?'disabled':'')+'>购买 · ₽ '+BAITS[k][1]*20+'</button></div>';html+='</div><p class="note">免费救济：当现金低于 ₽ 10 且普通饵料全部耗尽时，可领取 15 份蚯蚓；返回白桦湖免费。</p><button data-rescue>领取应急鱼饵</button>';openModal('shop','湖畔商店',html);}
 function travel(){openModal('travel','带上钓具，去下一片水域','<p class="note">旅行费用按次支付。水域内切换钓点免费，返程白桦湖免费。当前 Lv. '+level()+'</p><div class="cards">'+WATERS.map((w,i)=>'<div class="tile"><div class="english">'+w.sub+'</div><h3>'+w.name+'</h3><p>'+w.desc+'</p><p>3 个钓点 · 水深 '+Math.min(...w.depth)+'–'+Math.max(...w.depth)+' m<br>建议等级 '+w.level+' · '+FISH.filter(f=>f.waters.includes(i)).length+' 种鱼</p><button data-travel="'+i+'" '+(S.water===i||level()<w.level||S.money<w.fee?'disabled':'')+'>'+(S.water===i?'当前所在地':'前往 · ₽ '+w.fee)+'</button></div>').join('')+'</div>');}
 function keeper(){openModal('keep','鱼护 · '+S.keep.length+' / 12','<p class="note">经验在上岸时结算。鱼护中的鱼可保留跨次游玩。</p>'+(S.keep.length?'<button class="primary" data-sell-all>全部出售 · ₽ '+S.keep.reduce((a,c)=>a+c.value,0)+'</button><div class="cards" style="margin-top:20px">'+S.keep.map(c=>{const f=FISH.find(f=>f.id===c.species);return '<div class="tile"><div class="fish-art">'+fishSVG(f)+'</div><h3>'+f.name+'</h3><p>'+(catchGrade(f,c)==='blue'?'♛ 蓝冠 · ':catchGrade(f,c)==='star'?'★ 金星 · ':'')+c.weight.toFixed(3)+' kg · ₽ '+c.value+'</p>'+catchNote(c)+'<button data-sell="'+c.id+'">出售</button><button data-release="'+c.id+'">放流</button></div>';}).join('')+'</div>':'<p>鱼护还是空的。先去水边试一竿吧。</p>'));}
 function book(){const catalog=FISH.filter(f=>f.waters.includes(0)&&f.baits.includes('worm')||S.book[f.id]);openModal('book','鱼类图鉴 · '+Object.keys(S.book).length+' / '+catalog.length,'<p class="note">白桦湖鱼种与历次远行的已发现鱼种。金星、蓝鱼与重量纪录分别收藏。</p><div class="cards">'+catalog.map(f=>{const b=S.book[f.id];return '<div class="tile"><div class="fish-art" style="opacity:'+(b?1:.45)+'">'+fishSVG(f)+'</div><h3>'+f.name+' '+(b?'':'· 未发现')+'</h3><div class="english">'+f.latin+'</div><p>'+f.waters.map(i=>WATERS[i].name).join(' / ')+'<br>'+f.modes.map(k=>MODES[k]).join('、')+' · '+(f.layer>.8?'近底层':f.layer<.5?'中上层':'中层')+'<br>偏好：'+f.baits.map(k=>BAITS[k][0]).join('、')+'</p><p class="price">'+(b?b.count+' 条 · 纪录 '+b.best.toFixed(3)+' kg<br>★ '+(b.stars||0)+' 金星 · ♛ '+(b.blues||0)+' 蓝冠':'等待你的第一条记录')+'</p></div>';}).join('')+'</div>');}
 function guide(){openModal('guide','白桦湖垂钓手册','<div class="tutorial"><p><strong>底钓</strong><br>分批抛出一至三支竿，数字键 1–3 换竿。铃响即已中钩，随时回来拿竿；已打开的游戏切至后台，底竿仍能等口。轻鱼可直接收线。大鱼顶住时，趁它收力按住 Shift 提竿，再放低竿尖并收走余线。</p><p><strong>摆头</strong><br>鱼转身朝岸游时，线松、竿梢弹起。赶紧收走余线，重新绷紧后才会把鱼拉近。余线留得太久可能脱钩。</p><p><strong>手竿</strong><br>看漂下沉提竿。鱼冲时点「前移放竿」或按 W，可往前走两步；鱼收力时按住「后退回拔」或 S，再按住主按钮带回。手竿鱼口更密。点击水面侧压避开草障。</p><p><strong>第一批渔获</strong><br>前三次上岸前，温和鱼口会等你接手。蚯蚓免费。先用 16 号钩练小鱼，卖鱼升级卷线器后可换 10 号钩，去松林河桥墩旁用红虫找大河鲈。鱼到岸后可以出售、收入鱼护或放流。</p><p><strong>纪录与收藏</strong><br>星鱼与蓝鱼是独立的稀有个体，同种鱼另记个人最大重量。鱼护、图鉴和进度保存在本浏览器；导出可备份。</p><div class="tabs"><button data-export>导出 JSON</button><button data-import>导入 JSON</button><button data-reset>重新开始</button></div></div>');}
+function gearUpgradeStats(key,tier){
+ const current=rig(),next=rig({...S.gear,[key]:tier});
+ const change=(label,field)=>label+' '+(+current[field].toFixed(2))+' → '+(+next[field].toFixed(2))+' kgf';
+ if(key==='reel')return change('最大泄力','dragMax')+'<br>'+change('轮机构承载','mechanism');
+ return key==='rod'?change('竿体承载','rod'):change('鱼线承载','line');
+}
 function buyGear(k){if(!GEAR[k])return;const next=GEAR[k][S.gear[k]+1];if(!next||S.money<next[1])return;S.money-=next[1];S.gear[k]++;save();sync();shop();toast('已购买并装配 '+next[0]);}
 function doTravel(i){if(rackBusy()){toast("请先收起架上的钓竿。");return;}const w=WATERS[i];if(!w||S.water===i||level()<w.level||S.money<w.fee)return;S.money-=w.fee;S.water=i;S.spot=0;idle();save();sync();travel();log('抵达'+w.name+'。新的水面，新的故事。');}
 // Painterly shore scene. Seeded geometry stays fixed while water, mist and float animate.
@@ -843,9 +849,9 @@ function rollFish(choices=pool()){
  return {id:globalThis.crypto?.randomUUID?.()||Date.now()+'-'+Math.random(),species:f.id,weight,rarity,value:fishValue(f,weight,rarity),water:S.water};
 }
 function hookCapacity(){return [.65,2.4,8][S.hook||0];}
-function rig(){
- const reel=GEAR.reel[S.gear.reel][2];
- return {rod:7*GEAR.rod[S.gear.rod][2],line:GEAR.line[S.gear.line][2],mechanism:3.5*reel,dragMax:[2,4,7][S.gear.reel],speed:(S.mode==='bottom'?6.5:5)*reel,torque:3.6*reel,length:rodDimensions[S.mode].length};
+function rig(gear=S.gear){
+ const reel=GEAR.reel[gear.reel][2];
+ return {rod:7*GEAR.rod[gear.rod][2],line:GEAR.line[gear.line][2],mechanism:3.5*reel,dragMax:[2,4,7][gear.reel],speed:(S.mode==='bottom'?6.5:5)*reel,torque:3.6*reel,length:rodDimensions[S.mode].length};
 }
 function syncRig(){const r=rig();$('lock').textContent=S.locked?'解锁泄力':'锁轮';$('quickLock').textContent=S.locked?'解锁 · L':'锁轮 · L';$('quickLock').hidden=S.mode==='float';$('quickLock').setAttribute('aria-pressed',String(S.locked));$('drag').disabled=!!S.locked;$('dragPanel').hidden=S.mode==='float';$('power').value=S.power;$('power').disabled=G.state!=='idle';$('powerLabel').textContent=S.power+'% · '+castDistance()+' m';$('drag').value=S.drag;$('dragLabel').textContent=(r.dragMax*S.drag/100).toFixed(2)+' kgf';}
 function reelMotion(g,locked){
@@ -1043,10 +1049,14 @@ function fightStep(dt,instant=false,headingCommand){
 }
 function rigHUD(){const c=G.state!=='idle'&&G.castNote?G.castNote:spotContext(),fighting=G.state==='fight';
  const style=S.mode==='spin'?(G.lift?'抽停':G.hold?'匀速收饵':'停顿下沉'):'';
- $('telemetry').textContent=fighting?'鱼力 '+(G.fishForce||0).toFixed(2)+' kgf · 实载 '+(G.load||0).toFixed(2)+' kgf\n'+((G.outSpeed||0)>(G.reelSpeed||0)?'净出线 ':'净回线 ')+Math.abs((G.outSpeed||0)-(G.reelSpeed||0)).toFixed(1)+' m/s · '+(S.mode==='float'?'固定线':S.locked?'锁轮':('泄力 '+(rig().dragMax*S.drag/100).toFixed(2)+' kgf')):HABNAMES[c.hab]+' · 水深 '+c.depth.toFixed(1)+' m · 投距 '+(G.state==='idle'?castDistance():G.castLength)+' m'+(style?' · '+style:'');
+ const equipment=rig(),hand=S.mode==='float';
+ const net=(G.outSpeed||0)-(G.reelSpeed||0);
+ const movement=Math.abs(net)<.025?'线长持平':(net>0?'净出线 ':'净回线 ')+Math.abs(net).toFixed(1)+' m/s';
+ const lineState=hand?'固定线':movement+' · '+(S.locked?'锁轮':'泄力 '+(equipment.dragMax*S.drag/100).toFixed(2)+' kgf');
+ $('telemetry').textContent=fighting?'鱼力 '+(G.fishForce||0).toFixed(2)+' kgf · 实载 '+(G.load||0).toFixed(2)+' kgf\n'+lineState:habitatName(c.hab,S.water,c.spot??S.spot)+' · 水深 '+c.depth.toFixed(1)+' m · 投距 '+(G.state==='idle'?castDistance():G.castLength)+' m'+(style?' · '+style:'');
  $('telemetry').textContent+='\n竿 '+rig().rod+' kgf · 线 '+rig().line+' kgf'+(S.mode==='float'?'':' · 轮机构 '+(+rig().mechanism.toFixed(2))+' kgf · 最大泄力 '+rig().dragMax+' kgf');
  if(fighting){
-  const equipment=rig(), percent=limit=>Math.round(100*G.load/limit)+'%';
+  const percent=limit=>Math.round(100*G.load/limit)+'%';
   $('telemetry').textContent+='\n当前负载　竿 '+percent(equipment.rod)+'　线 '+percent(equipment.line)+(S.mode==='float'?'':'　轮 '+percent(equipment.mechanism));
   if(S.mode!=='float')$('telemetry').textContent+='\n摇回 '+G.reelSpeed.toFixed(1)+' / 滑出 '+G.outSpeed.toFixed(1)+' m/s';
  }

@@ -72,9 +72,9 @@ function rollFish(choices=pool()){
  return {id:globalThis.crypto?.randomUUID?.()||Date.now()+'-'+Math.random(),species:f.id,weight,rarity,value:fishValue(f,weight,rarity),water:S.water};
 }
 function hookCapacity(){return [.65,2.4,8][S.hook||0];}
-function rig(){
- const reel=GEAR.reel[S.gear.reel][2];
- return {rod:7*GEAR.rod[S.gear.rod][2],line:GEAR.line[S.gear.line][2],mechanism:3.5*reel,dragMax:[2,4,7][S.gear.reel],speed:(S.mode==='bottom'?6.5:5)*reel,torque:3.6*reel,length:rodDimensions[S.mode].length};
+function rig(gear=S.gear){
+ const reel=GEAR.reel[gear.reel][2];
+ return {rod:7*GEAR.rod[gear.rod][2],line:GEAR.line[gear.line][2],mechanism:3.5*reel,dragMax:[2,4,7][gear.reel],speed:(S.mode==='bottom'?6.5:5)*reel,torque:3.6*reel,length:rodDimensions[S.mode].length};
 }
 function syncRig(){const r=rig();$('lock').textContent=S.locked?'解锁泄力':'锁轮';$('quickLock').textContent=S.locked?'解锁 · L':'锁轮 · L';$('quickLock').hidden=S.mode==='float';$('quickLock').setAttribute('aria-pressed',String(S.locked));$('drag').disabled=!!S.locked;$('dragPanel').hidden=S.mode==='float';$('power').value=S.power;$('power').disabled=G.state!=='idle';$('powerLabel').textContent=S.power+'% · '+castDistance()+' m';$('drag').value=S.drag;$('dragLabel').textContent=(r.dragMax*S.drag/100).toFixed(2)+' kgf';}
 function reelMotion(g,locked){
@@ -272,10 +272,14 @@ function fightStep(dt,instant=false,headingCommand){
 }
 function rigHUD(){const c=G.state!=='idle'&&G.castNote?G.castNote:spotContext(),fighting=G.state==='fight';
  const style=S.mode==='spin'?(G.lift?'抽停':G.hold?'匀速收饵':'停顿下沉'):'';
- $('telemetry').textContent=fighting?'鱼力 '+(G.fishForce||0).toFixed(2)+' kgf · 实载 '+(G.load||0).toFixed(2)+' kgf\n'+((G.outSpeed||0)>(G.reelSpeed||0)?'净出线 ':'净回线 ')+Math.abs((G.outSpeed||0)-(G.reelSpeed||0)).toFixed(1)+' m/s · '+(S.mode==='float'?'固定线':S.locked?'锁轮':('泄力 '+(rig().dragMax*S.drag/100).toFixed(2)+' kgf')):HABNAMES[c.hab]+' · 水深 '+c.depth.toFixed(1)+' m · 投距 '+(G.state==='idle'?castDistance():G.castLength)+' m'+(style?' · '+style:'');
+ const equipment=rig(),hand=S.mode==='float';
+ const net=(G.outSpeed||0)-(G.reelSpeed||0);
+ const movement=Math.abs(net)<.025?'线长持平':(net>0?'净出线 ':'净回线 ')+Math.abs(net).toFixed(1)+' m/s';
+ const lineState=hand?'固定线':movement+' · '+(S.locked?'锁轮':'泄力 '+(equipment.dragMax*S.drag/100).toFixed(2)+' kgf');
+ $('telemetry').textContent=fighting?'鱼力 '+(G.fishForce||0).toFixed(2)+' kgf · 实载 '+(G.load||0).toFixed(2)+' kgf\n'+lineState:habitatName(c.hab,S.water,c.spot??S.spot)+' · 水深 '+c.depth.toFixed(1)+' m · 投距 '+(G.state==='idle'?castDistance():G.castLength)+' m'+(style?' · '+style:'');
  $('telemetry').textContent+='\n竿 '+rig().rod+' kgf · 线 '+rig().line+' kgf'+(S.mode==='float'?'':' · 轮机构 '+(+rig().mechanism.toFixed(2))+' kgf · 最大泄力 '+rig().dragMax+' kgf');
  if(fighting){
-  const equipment=rig(), percent=limit=>Math.round(100*G.load/limit)+'%';
+  const percent=limit=>Math.round(100*G.load/limit)+'%';
   $('telemetry').textContent+='\n当前负载　竿 '+percent(equipment.rod)+'　线 '+percent(equipment.line)+(S.mode==='float'?'':'　轮 '+percent(equipment.mechanism));
   if(S.mode!=='float')$('telemetry').textContent+='\n摇回 '+G.reelSpeed.toFixed(1)+' / 滑出 '+G.outSpeed.toFixed(1)+' m/s';
  }
