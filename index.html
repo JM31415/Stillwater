@@ -565,7 +565,7 @@ function floatPose(g,t){
  return {offset:0,dip:.8*Math.sin(t*3)};
 }
 function bite(){duck=2;G.fish=rollFish(G.biteChoices??undefined);G.biteChoices=null;if(!G.fish)return idle('没有合适的鱼靠近。');if(G.castNote)G.fish.note=readCastNote({...G.castNote,minute:Math.floor(S.time)%1440});G.state='bite';G.timer=S.mode==='bottom'?Infinity:S.mode==='float'?floatWindow(G):2.8;G.hold=false;if(S.mode==='bottom')startBellMotion(G);else if(S.mode==='float'){G.floatStyle=floatStyle(G.fish.species);G.floatDrift=G.floatStyle==='drift'?(Math.random()<.5?-1:1):0;}}
-function strike(){if(G.state==='bite'){const floatOffset=S.mode==='float'?floatPose(G,0).offset:0;G.state='fight';G.flexLoad=0;G.inwardTime=0;G.energy=1;G.burstReserve=1;G.runPressure=0;G.load=0;G.mechanical=0;G.lift=false;G.wake=[];G.wakeClock=0;G.handGive=0;G.position=0;G.walkTarget=0;G.looseLine=0;G.looseAge=0;G.swimHeading=0;G.turnSign=1;G.raisedLine=0;G.nextTurn=2.6+fightRandom()*1.2;G.headingSeed=fightRandom()*Math.PI*2;G.lineOut=G.distance;G.side=floatOffset/(Math.max(1,W)*.2);G.steer=0;G.rub=0;G.liftTime=0;G.slack=0;G.over=0;G.castLength=G.castLength||G.distance;G.surge=5;G.surgeTime=0;G.hold=false;G.timer=0;if(reviewMode){reviewEvent('take_rod',reviewRodNames[slot]);G.surge=2;G.nextTurn=6;}fightStep(.02,true);log('中鱼！留意竿梢和鱼线方向。');sound(470,.1);}else if(G.gentle&&['wait','nibble'].includes(G.state))toast('再等一下，看到明确鱼讯再提竿。');else if(G.state==='wait'||G.state==='nibble')idle('提竿过早，鱼受惊游走了。');}
+function strike(){if(G.state==='bite'){const floatOffset=S.mode==='float'?floatPose(G,0).offset:0;G.state='fight';G.flexLoad=0;G.inwardTime=0;G.energy=1;G.burstReserve=1;G.runPressure=0;G.load=0;G.mechanical=0;G.lift=false;G.wake=[];G.wakeClock=0;G.handGive=0;G.position=0;G.walkTarget=0;G.looseLine=0;G.looseAge=0;G.swimHeading=0;G.turnSign=1;G.raisedLine=0;G.nextTurn=2.6+fightRandom()*1.2;G.headingSeed=fightRandom()*Math.PI*2;G.lineOut=G.distance;G.side=floatOffset/(Math.max(1,W)*.2);G.steer=0;G.steerPose=0;G.liftPose=0;G.rub=0;G.liftTime=0;G.slack=0;G.over=0;G.castLength=G.castLength||G.distance;G.surge=5;G.surgeTime=0;G.hold=false;G.timer=0;if(reviewMode){reviewEvent('take_rod',reviewRodNames[slot]);G.surge=2;G.nextTurn=6;}fightStep(.02,true);log('中鱼！留意竿梢和鱼线方向。');sound(470,.1);}else if(G.gentle&&['wait','nibble'].includes(G.state))toast('再等一下，看到明确鱼讯再提竿。');else if(G.state==='wait'||G.state==='nibble')idle('提竿过早，鱼受惊游走了。');}
 function act(){if(started&&!modalType&&G.onRack){setOnRack(false);if(G.state!=='bite'&&G.state!=='fight')return;}if(reviewMode&&!['bite','fight'].includes(G.state)){if(reviewReady&&S.mode==='float'&&['wait','nibble'].includes(G.state))reviewEvent('early_strike','hand');return;}if(!started||modalType)return;if(G.state==='idle')cast();else if(S.mode==='bottom' && ['wait','nibble'].includes(G.state))idle('已收回底竿，可以重新选点。');else if(['bite','wait','nibble'].includes(G.state))strike();else if(G.state==='retrieve'||G.state==='fight')G.hold=true;}
 function land(){if(G.practice&&endPractice('练习鱼已到岸。'))return;duck=3;waterSound('splash');const c=G.fish;if(!c||S.pending)return;S.pending=c;const b=S.book[c.species]||{count:0,best:0};b.count++;const record=b.count>1&&c.weight>b.best;c.record=record;b.best=Math.max(b.best,c.weight);const g=catchGrade(FISH.find(f=>f.id===c.species),c);b.stars=(b.stars||0)+(g==='star'?1:0);b.blues=(b.blues||0)+(g==='blue'?1:0);S.book[c.species]=b;S.xp+=Math.round(30+c.weight*12);G.state='result';G.hold=false;save();sync();showResult(record);prizeSound(catchGrade(FISH.find(f=>f.id===c.species),c),record);}
 function settle(choice){const c=S.pending;if(!c)return;if(choice==='keep'&&S.keep.length>=12){toast('鱼护已满，请出售或放流。');return;}if(choice==='sell')S.money+=c.value;if(choice==='keep')S.keep.push(c);if(choice==='release')S.xp+=15;S.pending=null;save();modalType='';$('modal').hidden=true;idle(choice==='sell'?'渔获已出售。':choice==='keep'?'渔获已收入鱼护。':'鱼已回到水中，额外获得 15 经验。');}
@@ -727,15 +727,15 @@ if(G.state==='idle' && Date.now()<(G.aimUntil||0)){
  ctx.fillStyle='#152324df';ctx.fillRect(left,ty-37,width,25);ctx.fillStyle='#f1e8cb';ctx.textAlign='center';ctx.fillText(label,left+width/2,ty-19);ctx.restore();
 }
 const fishing=!['idle','result'].includes(G.state),hand=S.mode==='float',load=G.state==='fight'?Math.min(1.4,G.tension):G.state==='bite'?.4:0;
-const lifting=hand?G.hold:G.lift;
+const lifting=G.state==='fight'?(G.liftPose||0):Number(hand?!!G.hold:!!G.lift);
 const foot=(G.position||0)/1.6;const progress=revisedVisuals?clamp((t-pickupAt)/.42,0,1):1;
 const pickup=G.onRack?0:progress*progress*(3-2*progress);
 const rackX=W*(.32+slot*.12);
 const bx=rackX+(W*.61-rackX)*pickup,by=H+H*(.014-foot*.04)*pickup;
-const steer=G.state==='fight'?(G.steer||0):0;
+const steer=G.state==='fight'?(G.steerPose||0):0;
 const warning=G.state==='fight' && G.surgeTime<=0 && G.surge<.8 && G.surge>=0 ? (1-G.surge/.8)*G.energy : 0;
 const heldX=warning*Math.sin(t*24)*W*.004+W*(hand?.575:.51)+steer*W*.07+Math.sin(t*1.1)*W*.00075;
-const heldY=H*(hand?.27:S.mode==='bottom'?.48:.55)-(lifting?H*.065:0);
+const heldY=H*(hand?.27:S.mode==='bottom'?.48:.55)-lifting*H*.065;
 const unloadedX=rackX-W*.01+(heldX-rackX+W*.01)*pickup;
 const rackY=H*(hand?.34:.56),unloadedY=rackY+(heldY-rackY)*pickup;
 const points=rodCurve(bx,by,unloadedX,unloadedY,tx,ty,G,S.mode);
@@ -1216,7 +1216,7 @@ function weakestPart(r,hand){
 function lineContact(){
  const obstacle=bankObstacle();
  if(!obstacle||G.distance<=obstacle.z)return null;
- const rodX=(G.steer||0)*1.7;
+ const rodX=(G.steerPose||0)*1.7;
  const fishX=(G.target.x-.5)*14+(G.side||0)*2.8;
  const lineX=rodX+(fishX-rodX)*obstacle.z/Math.max(.1,G.distance);
  return Math.abs(lineX-obstacle.x)<obstacle.radius?{avoid:lineX>=obstacle.x?1:-1}:null;
@@ -1245,7 +1245,7 @@ function fishHeading(dt,run,command){
  }else if(!run&&side*turn>.72){
   G.turnSign=-turn;
  }
- const steering=G.steer||0;
+ const steering=G.steerPose||0;
  const bearing=Math.atan2(side*2.8-steering*1.7,Math.max(.7,G.distance));
  const lateralSpeed=Math.min(2.1,.35+.42*G.swimForce);
  const lateralDrive=Math.sin(G.swimHeading)*lateralSpeed;
@@ -1311,6 +1311,9 @@ function fightStep(dt,instant=false,headingCommand){
  G.surgeTime=Math.max(0,G.surgeTime-dt);
  const run=G.surgeTime>0;
  const lift=hand?G.hold:G.lift;
+ const poseBlend=1-Math.exp(-dt*12);
+ G.steerPose=(G.steerPose||0)+((G.steer||0)-(G.steerPose||0))*poseBlend;
+ G.liftPose=(G.liftPose||0)+((lift?1:0)-(G.liftPose||0))*poseBlend;
  // A loaded bottom rig keeps paying out as the fish settles after a run.
  const impulse=run?1:0;
  G.runPressure=impulse+((G.runPressure||0)-impulse)*Math.exp(-dt*(run?8:1.4));

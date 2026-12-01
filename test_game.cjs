@@ -89,7 +89,7 @@ check('holding with starter line against a large fish breaks line',`(()=>{S=defa
 check('controlled reeling can land starter fish',`(()=>{S=defaults();G={...G,state:'fight',fish:{id:'small',species:'crucian',weight:.3,value:7,water:0},hold:true,tension:.3,distance:35,energy:1,timer:0,over:0,slack:0,surge:6,surgeTime:0};for(let i=0;i<3600&&G.state==='fight';i++){G.hold=G.tension<.65&&G.surgeTime<=0;update(1/60);}return G.state==='result'&&S.pending.id==='small'})()`);
 check('save denial returns explicit failure',`(()=>{const original=localStorage.setItem;localStorage.setItem=()=>{throw Error('denied')};const ok=save()===false&&!storageOK;localStorage.setItem=original;return ok})()`);
 
-run(`function setupFight(mode='bottom',weight=5){S=defaults();S.mode=mode;modalType='';started=true;G={...G,state:'fight',burstReserve:1,runPressure:0,onRack:false,inwardTime:0,swimHeading:0,turnSign:1,headingSeed:0,side:0,steer:0,handGive:0,position:0,walkTarget:0,flexLoad:0,raisedLine:0,looseLine:0,liftTime:0,nextTurn:undefined,fish:{id:'test',species:'carp',weight,value:100,water:0},distance:25,castLength:25,lineOut:25,energy:1,timer:1,tension:0,load:0,over:0,slack:0,surge:10,surgeTime:0,hold:true,lift:false};}`);
+run(`function setupFight(mode='bottom',weight=5){S=defaults();S.mode=mode;modalType='';started=true;G={...G,state:'fight',burstReserve:1,runPressure:0,onRack:false,inwardTime:0,swimHeading:0,turnSign:1,headingSeed:0,side:0,steer:0,steerPose:0,liftPose:0,handGive:0,position:0,walkTarget:0,flexLoad:0,raisedLine:0,looseLine:0,liftTime:0,nextTurn:undefined,fish:{id:'test',species:'carp',weight,value:100,water:0},distance:25,castLength:25,lineOut:25,energy:1,timer:1,tension:0,load:0,over:0,slack:0,surge:10,surgeTime:0,hold:true,lift:false};}`);
 check('initial strike produces immediate load',`(()=>{setupFight('float',1);G.state='bite';strike();return G.load>.2&&G.tension>0})()`);
 check('low drag caps sustained load and pays out',`(()=>{setupFight();S.drag=20;const initial=G.distance;for(let i=0;i<60;i++)fightStep(1/60);return G.state==='fight'&&G.distance>initial&&G.outSpeed>0&&G.load<=rig().dragMax*.2+.01})()`);
 check('low drag stays bounded through a burst',`(()=>{setupFight();S.drag=20;G.surgeTime=1;for(let i=0;i<30;i++)fightStep(1/60);return G.state==='fight'&&G.load<.5&&G.outSpeed>0})()`);
@@ -419,6 +419,18 @@ check('a sideways swim moves the entry point and loads the line less than an out
  const [left,out,right]=samples;
  return left.thrust===out.thrust&&out.thrust===right.thrust&&out.load>left.load+.5
   &&left.side<0&&right.side>0&&Math.abs(left.side+right.side)<1e-9;
+})()`);
+check('changing sides or dropping the tip eases into a new pose at different frame rates', `(()=>{
+ for(const hz of [30,60,120]){
+  setupFight('bottom',1);G.hold=false;G.steer=1;G.lift=true;
+  for(let i=0;i<hz/2;i++)fightStep(1/hz);
+  if(G.steerPose<.98||G.liftPose<.98)return false;
+  G.steer=-1;G.lift=false;fightStep(1/hz);
+  if(!(G.steerPose>0&&G.liftPose>0&&G.steerPose<1&&G.liftPose<1))return false;
+  for(let i=0;i<hz/2;i++)fightStep(1/hz);
+  if(G.steerPose>-.98||G.liftPose>.02)return false;
+ }
+ return true;
 })()`);
 check('hand-rod footwork and a loose line do not carry the old lift into retension', `(()=>{
  setupFight('float',4.5);G.castLength=5.2;G.distance=4.2;G.looseLine=.8;G.liftTime=1;G.swimHeading=Math.PI/2;

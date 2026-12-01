@@ -108,7 +108,7 @@ function weakestPart(r,hand){
 function lineContact(){
  const obstacle=bankObstacle();
  if(!obstacle||G.distance<=obstacle.z)return null;
- const rodX=(G.steer||0)*1.7;
+ const rodX=(G.steerPose||0)*1.7;
  const fishX=(G.target.x-.5)*14+(G.side||0)*2.8;
  const lineX=rodX+(fishX-rodX)*obstacle.z/Math.max(.1,G.distance);
  return Math.abs(lineX-obstacle.x)<obstacle.radius?{avoid:lineX>=obstacle.x?1:-1}:null;
@@ -137,7 +137,7 @@ function fishHeading(dt,run,command){
  }else if(!run&&side*turn>.72){
   G.turnSign=-turn;
  }
- const steering=G.steer||0;
+ const steering=G.steerPose||0;
  const bearing=Math.atan2(side*2.8-steering*1.7,Math.max(.7,G.distance));
  const lateralSpeed=Math.min(2.1,.35+.42*G.swimForce);
  const lateralDrive=Math.sin(G.swimHeading)*lateralSpeed;
@@ -203,6 +203,9 @@ function fightStep(dt,instant=false,headingCommand){
  G.surgeTime=Math.max(0,G.surgeTime-dt);
  const run=G.surgeTime>0;
  const lift=hand?G.hold:G.lift;
+ const poseBlend=1-Math.exp(-dt*12);
+ G.steerPose=(G.steerPose||0)+((G.steer||0)-(G.steerPose||0))*poseBlend;
+ G.liftPose=(G.liftPose||0)+((lift?1:0)-(G.liftPose||0))*poseBlend;
  // A loaded bottom rig keeps paying out as the fish settles after a run.
  const impulse=run?1:0;
  G.runPressure=impulse+((G.runPressure||0)-impulse)*Math.exp(-dt*(run?8:1.4));
