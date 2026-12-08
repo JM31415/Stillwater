@@ -308,10 +308,30 @@ check('the bay preview uses the same fish outlook saved with the cast', `(()=>{
  G.practice=null;modalType='';started=true;idle();
  const preview=$('fit').textContent;
  if(!preview.includes('远岸深坎')||!preview.includes('常见 欧鳊'))return false;
+ const shares=$('fishDistribution').innerHTML;
+ if(!shares.includes('欧鳊')||!$('fishSummary').textContent.includes('种'))return false;
  cast();
  const castPreview=$('fit').textContent;
  S.time=12*60;syncLandingHint();
- return castPreview===$('fit').textContent&&G.castNote.outlook.includes('欧鳊')&&G.biteChoices.some(row=>row.f.id==='bream');
+ return castPreview===$('fit').textContent&&shares===$('fishDistribution').innerHTML
+ &&G.castNote.outlook.includes('欧鳊')&&G.castNote.preview.choices===G.biteChoices;
+})()`);
+check('hand-rod preview exposes the actual bait depth and pinning to the bottom', `(()=>{
+ S=defaults();S.mode='float';S.depth=3;G.state='idle';G.target={x:.34,y:.58};
+ syncLandingHint();
+ const bottom=$('fishDepthHint').textContent;
+ if(!bottom.includes('设定饵深 3.0 m')||!bottom.includes('饵已贴底'))return false;
+ S.depth=.5;syncLandingHint();
+ return $('fishDepthHint').textContent.includes('实际 0.5 m')&&$('fishDepthHint').textContent.includes('离底');
+})()`);
+check('bridge perch preview uses the same weighted species pool as a bite', `(()=>{
+ S=defaults();S.water=1;S.spot=1;S.hook=1;S.time=480;S.bait='larva';
+ G.state='idle';G.target={x:.4,y:.51};
+ const choices=castPreview(spotContext()).choices;
+ const perch=choices.find(row=>row.f.id==='perch');
+ if(!perch||perch.w<=fishWeight(perch.f)*14.9)return false;
+ syncLandingHint();
+ return $('fishDistribution').innerHTML.startsWith('<li><span>河鲈</span>');
 })()`);
 check('mixed rack preserves bite time, gear and location through reverse landing and reload', `(()=>{
  S=defaults();slot=0;parked.fill(null);modalType='';started=true;

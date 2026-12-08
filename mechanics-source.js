@@ -22,11 +22,15 @@ function spotContext(distance=castDistance()){
  const hab=S.spot===0?(x<.46?'grass':S.water===2?'current':'silt'):S.spot===1?(x<.55?'wood':'rock'):(x<.4?'rock':'hole');
  return {depth,hab,distance};
 }
+function baitDepth(c){
+ if(S.mode==='bottom')return c.depth;
+ if(S.mode==='float')return Math.min(S.depth,c.depth);
+ return clamp(c.depth*.6+(3-S.speed)*.5-(G.hold?.3:-.5),.3,c.depth);
+}
 function fishWeight(f,c=spotContext()){
  const hour=S.time%1440/60,active=(hour>=f.hours[0]&&hour<f.hours[1])||(hour>=f.hours[2]&&hour<f.hours[3]);
  const habitat=f.hab.includes(c.hab)?1:.18,depthFit=c.depth>=f.depth[0]&&c.depth<=f.depth[1]?1:.08;
- const z=S.mode==='bottom'?c.depth:S.mode==='float'?Math.min(S.depth,c.depth):clamp(c.depth*.6+(3-S.speed)*.5-(G.hold?.3:-.5),.3,c.depth);
- const layer=Math.exp(-Math.abs(z/c.depth-f.layer)*3);
+ const layer=Math.exp(-Math.abs(baitDepth(c)/c.depth-f.layer)*3);
  return (f.max>4?.48:1)*habitat*depthFit*(active?1:.14)*layer;
 }
 const bayBaitFit={
@@ -36,39 +40,60 @@ const bayBaitFit={
 };
 const bayDensity={grass:.74,silt:.72,hole:.76};
 function bayFishing(){return S.water===0&&S.spot===0&&S.mode!=='spin';}
+function targetsBridgePerch(){return S.water===1&&S.spot===1&&S.bait==='larva'&&S.hook>0;}
 function pool(c=spotContext(G.state==='idle'?castDistance():G.distance)){
- const bay=bayFishing(),cap=hookCapacity();
- return compatible().filter(f=>f.min<cap).map(f=>{
+ const bay=bayFishing(),targetPerch=targetsBridgePerch();
+ return compatible().map(f=>{
   let w=fishWeight(f,c);
   if(bay){
    const hookFit=S.hook===0?1:S.hook===1&&f.max<1?.55:S.hook===2&&f.max<3?.23:1;
    w*=hookFit*(bayBaitFit[f.id]?.[S.bait]??1);
   }
+  if(targetPerch&&f.id==='perch')w*=15;
   return {f,w};
  });
 }
 function biteRate(){return S.mode==='float'?.078:.018;}
 function caughtSoFar(){return Object.values(S.book).reduce((sum,row)=>sum+row.count,0);}
-function bayOutlook(context){
- const choices=pool(context),total=choices.reduce((sum,row)=>sum+row.w,0);
+function bayOutlook(context,choices=pool(context)){
+ const total=choices.reduce((sum,row)=>sum+row.w,0);
  const activity=clamp(.57+total*.55,.57,1.8)*bayDensity[context.hab];
  const lead=choices.reduce((best,row)=>!best||row.w>best.w?row:best,null);
  const note=!lead?'当前钩饵无目标鱼':(activity>=1.15?'鱼口较密':activity>=.8?'鱼口一般':'鱼口较稀')+
   ' · '+(lead.w/total>=.55?'常见 '+lead.f.name:'鱼种较杂');
  return {choices,activity,note};
 }
-function landingHint(context){
+function landingHint(context,choices){
  const where=habitatName(context.hab,S.water,context.spot??S.spot)+' · '+context.depth.toFixed(1)+' m';
- return where+' · '+(bayFishing()?bayOutlook(context).note:compatible().length?'当前钩饵可吸引 '+compatible().length+' 种鱼':'当前钩饵无目标鱼');
+ return where+' · '+(bayFishing()?bayOutlook(context,choices).note:choices.length?'当前钩饵可吸引 '+choices.length+' 种鱼':'当前钩饵无目标鱼');
 }
 function syncLandingHint(){
  const info=G.state!=='idle'&&G.castNote;
- $('fit').textContent=info?'本竿 · '+habitatName(info.hab,S.water,info.spot)+' · '+info.depth.toFixed(1)+' m'+(info.outlook?' · '+info.outlook:''):'预计落点 · '+landingHint(spotContext());
+ const context=info||spotContext(),preview=info?info.preview:castPreview(context);
+ $('fit').textContent=info?'本竿 · '+habitatName(info.hab,S.water,info.spot)+' · '+info.depth.toFixed(1)+' m'+(info.outlook?' · '+info.outlook:''):'预计落点 · '+landingHint(context,preview.choices);
  $('fit').dataset.hour=String(Math.floor(S.time/60));
+ const choices=preview?.choices??[],total=choices.reduce((sum,row)=>sum+row.w,0);
+ $('fishSummary').textContent=preview?(info?'抛投时鱼情':'预计鱼情')+' · '+choices.length+' 种':'预设鱼讯';
+ $('fishDepthHint').textContent=preview?.depthHint??'此场景使用预设鱼讯。';
+ $('fishDistribution').innerHTML=choices.slice().sort((a,b)=>b.w-a.w).map(({f,w})=>{
+  const pct=100*w/total,share=pct<.1?'低于 0.1%':(+pct.toFixed(1))+'%';
+  return '<li><span>'+f.name+'</span><span>'+share+'</span></li>';
+ }).join('');
+ $('fishShareHint').textContent=choices.length?'咬钩后各鱼种的预计占比。':'';
 }
-function scheduleBite(){
+function castPreview(context){
+ let depthHint='';
+ if(S.mode==='float'){
+  const actual=baitDepth(context);
+  depthHint='设定饵深 '+S.depth.toFixed(1)+' m · 实际 '+actual.toFixed(1)+' m'+(S.depth>=context.depth?' · 饵已贴底':' · 离底 '+(context.depth-actual).toFixed(1)+' m');
+ }else if(S.mode==='bottom'){
+  depthHint='饵在水底 · 饵深 '+context.depth.toFixed(1)+' m';
+ }
+ return {choices:pool(context),depthHint};
+}
+function scheduleBite(context=spotContext(),preview=castPreview(context)){
  const gentle=caughtSoFar()<3;
- const outlook=bayFishing()?bayOutlook(spotContext()):null;
+ const outlook=bayFishing()?bayOutlook(context,preview.choices):null;
  const choices=outlook?.choices??null;
  const rate=biteRate()*(outlook?.activity??1);
  const seconds=gentle?3+Math.random()*3:Math.min(choices?125:85,3-Math.log(Math.max(.0001,1-Math.random()))/rate);
@@ -77,10 +102,9 @@ function scheduleBite(){
 function rollFish(choices=pool()){
  const cap=hookCapacity();
  if(!choices.length)return null;
- const targetPerch=S.water===1 && S.spot===1 && S.bait==='larva' && S.hook>0;
- const weightFor=row=>targetPerch&&row.f.id==='perch'?row.w*15:row.w;
- let ticket=Math.random()*choices.reduce((total,row)=>total+weightFor(row),0);
- const f=(choices.find(row=>(ticket-=weightFor(row))<=0)||choices.at(-1)).f;
+ const targetPerch=targetsBridgePerch();
+ let ticket=Math.random()*choices.reduce((total,row)=>total+row.w,0);
+ const f=(choices.find(row=>(ticket-=row.w)<=0)||choices.at(-1)).f;
  const roll=Math.random();
  const rarity=G.gentle?'normal':roll<.035?'blue':roll<.19?'star':'normal';
  const deepBream=f.id==='bream' && S.water===0 && S.spot===0 && spotContext(G.distance).hab==='hole';
