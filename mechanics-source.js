@@ -9,6 +9,33 @@ function castDistance(){
  const near=clamp((.72-G.target.y)/.29,0,1);
  return +(8+(S.mode==='spin'?32:48)*power*(.35+.65*near)).toFixed(1);
 }
+const bayLandings=[
+ {hab:'grass',x:.34,y:.49,power:26},
+ {hab:'silt',x:.58,y:.49,power:36},
+ {hab:'hole',x:.62,y:.49,power:85}
+];
+const riverLandings=[
+ [{hab:'grass',x:.35,y:.62,power:30},{hab:'silt',x:.62,y:.60,power:40},{hab:'current',x:.66,y:.47,power:69}],
+ [{hab:'wood',x:.40,y:.60,power:40},{hab:'rock',x:.66,y:.60,power:40},{hab:'current',x:.66,y:.47,power:69}],
+ [{hab:'rock',x:.35,y:.60,power:38},{hab:'current',x:.63,y:.55,power:50},{hab:'hole',x:.59,y:.49,power:65}]
+];
+const mountainLandings=[
+ [{hab:'grass',x:.35,y:.62,power:28},{hab:'current',x:.63,y:.59,power:38}],
+ [{hab:'wood',x:.42,y:.61,power:32},{hab:'rock',x:.61,y:.55,power:44}],
+ [{hab:'rock',x:.34,y:.63,power:32},{hab:'hole',x:.59,y:.49,power:62}]
+];
+function riverHabitat(x,distance){
+ if(S.spot===0){
+  if(distance<19&&x<.46)return 'grass';
+  return distance<28?'silt':'current';
+ }
+ if(S.spot===1){
+  if(distance>=28||x>=.79)return 'current';
+  return x<.52?'wood':'rock';
+ }
+ if(distance<24&&x<.5)return 'rock';
+ return distance<29?'current':'hole';
+}
 function spotContext(distance=castDistance()){
  const x=G.target.x,base=WATERS[S.water].depth[S.spot],reach=S.mode==='float'?distance/18:distance/40;
  if(S.water===0&&S.spot===0){
@@ -19,6 +46,7 @@ function spotContext(distance=castDistance()){
  }
  const pit=Math.exp(-((x-.63)**2)/.009)*Math.min(1,reach)*2.5;
  const depth=clamp(.55+base*(.2+reach*.85)+pit,.6,13);
+ if(S.water===1)return {depth,hab:riverHabitat(x,distance),distance};
  const hab=S.spot===0?(x<.46?'grass':S.water===2?'current':'silt'):S.spot===1?(x<.55?'wood':'rock'):(x<.4?'rock':'hole');
  return {depth,hab,distance};
 }
@@ -27,8 +55,12 @@ function baitDepth(c){
  if(S.mode==='float')return Math.min(S.depth,c.depth);
  return clamp(c.depth*.6+(3-S.speed)*.5-(G.hold?.3:-.5),.3,c.depth);
 }
+function fishActiveAt(f,minute=S.time){
+ const hour=minute%1440/60;
+ return (hour>=f.hours[0]&&hour<f.hours[1])||(hour>=f.hours[2]&&hour<f.hours[3]);
+}
 function fishWeight(f,c=spotContext()){
- const hour=S.time%1440/60,active=(hour>=f.hours[0]&&hour<f.hours[1])||(hour>=f.hours[2]&&hour<f.hours[3]);
+ const active=fishActiveAt(f);
  const habitat=f.hab.includes(c.hab)?1:.18,depthFit=c.depth>=f.depth[0]&&c.depth<=f.depth[1]?1:.08;
  const layer=Math.exp(-Math.abs(baitDepth(c)/c.depth-f.layer)*3);
  return (f.density??1)*habitat*depthFit*(active?1:.14)*layer;
@@ -39,38 +71,55 @@ const bayBaitFit={
  perch:{larva:1.8},tench:{corn:1.3}
 };
 const bayDensity={grass:.96,silt:.72,hole:.76};
+const riverBaitFit={
+ crucian:{bread:1.6,corn:1.25},roach:{bread:1.55,larva:1.4,worm:.85},
+ bream:{worm:1.12,larva:.72,corn:1.5},carp:{worm:.85,bread:1.22,corn:1.8},
+ perch:{larva:3.65},catfish:{worm:1.2}
+};
+const riverCover={
+ perch:{rock:1.6,grass:1.05,wood:1.1,current:.8},
+ roach:{current:1.2,grass:1.15},catfish:{wood:1.2,hole:1.25}
+};
+const riverDensity={grass:1.05,silt:1.02,wood:.91,rock:1,current:.77,hole:.83};
 function bayFishing(){return S.water===0&&S.spot===0&&S.mode!=='spin';}
-function targetsBridgePerch(){return S.water===1&&S.spot===1&&S.bait==='larva'&&S.hook>0;}
+function riverFishing(){return S.water===1&&S.mode!=='spin';}
+function mountainFishing(){return S.water===2&&S.mode!=='spin';}
 function pool(c=spotContext(G.state==='idle'?castDistance():G.distance)){
- const bay=bayFishing(),targetPerch=targetsBridgePerch();
+ const bay=bayFishing(),river=riverFishing();
+ const baitFit=bay?bayBaitFit:river?riverBaitFit:null;
  return compatible().map(f=>{
   let w=fishWeight(f,c);
-  if(bay){
+  if(baitFit){
    const hookFit=S.hook===1&&f.median<.3?.55:S.hook===2&&f.median<.8?.23:1;
-   w*=hookFit*(bayBaitFit[f.id]?.[S.bait]??1);
+   w*=hookFit*(baitFit[f.id]?.[S.bait]??1);
   }
-  if(targetPerch&&f.id==='perch')w*=15;
+  if(river)w*=riverCover[f.id]?.[c.hab]??1;
   return {f,w};
  });
 }
 function biteRate(){return S.mode==='float'?.078:.018;}
 function caughtSoFar(){return Object.values(S.book).reduce((sum,row)=>sum+row.count,0);}
-function bayOutlook(context,choices=pool(context)){
+function localOutlook(context,choices){
+ const bay=bayFishing(),river=riverFishing(),mountain=mountainFishing();
+ if(!bay&&!river&&!mountain)return null;
  const total=choices.reduce((sum,row)=>sum+row.w,0);
- const activity=clamp(.57+total*.55,.57,1.8)*bayDensity[context.hab];
+ const activity=bay?clamp(.57+total*.55,.57,1.8)*bayDensity[context.hab]
+  :river?clamp(.57+total*.93,.57,2.05)*riverDensity[context.hab]
+  :clamp(.52+total*1.55,.52,1.70)*(context.hab==='hole'?1:.9);
  const lead=choices.reduce((best,row)=>!best||row.w>best.w?row:best,null);
  const note=!lead?'当前钩饵无目标鱼':(activity>=1.15?'鱼口较密':activity>=.8?'鱼口一般':'鱼口较稀')+
   ' · '+(lead.w/total>=.55?'常见 '+lead.f.name:'鱼种较杂');
- return {choices,activity,note};
+ return {activity,note};
 }
-function landingHint(context,choices){
+function landingHint(context,preview){
  const where=habitatName(context.hab,S.water,context.spot??S.spot)+' · '+context.depth.toFixed(1)+' m';
- return where+' · '+(bayFishing()?bayOutlook(context,choices).note:choices.length?'当前钩饵可吸引 '+choices.length+' 种鱼':'当前钩饵无目标鱼');
+ return where+' · '+(preview.outlook?.note??(preview.choices.length?'当前钩饵可吸引 '+preview.choices.length+' 种鱼':'当前钩饵无目标鱼'));
 }
 function syncLandingHint(){
  const info=G.state!=='idle'&&G.castNote;
  const context=info||spotContext(),preview=info?info.preview:castPreview(context);
- $('fit').textContent=info?'本竿 · '+habitatName(info.hab,S.water,info.spot)+' · '+info.depth.toFixed(1)+' m'+(info.outlook?' · '+info.outlook:''):'预计落点 · '+landingHint(context,preview.choices);
+ syncLandingPresets(context);
+ $('fit').textContent=info?'本竿 · '+habitatName(info.hab,S.water,info.spot)+' · '+info.depth.toFixed(1)+' m'+(info.outlook?' · '+info.outlook:''):'预计落点 · '+landingHint(context,preview);
  $('fit').dataset.hour=String(Math.floor(S.time/60));
  const choices=preview?.choices??[],total=choices.reduce((sum,row)=>sum+row.w,0);
  $('fishSummary').textContent=preview?(info?'抛投时鱼情':'预计鱼情')+' · '+choices.length+' 种':'预设鱼讯';
@@ -79,7 +128,7 @@ function syncLandingHint(){
   const pct=100*w/total,share=pct<.1?'低于 0.1%':(+pct.toFixed(1))+'%';
   return '<li><span>'+f.name+'</span><span>'+share+'</span></li>';
  }).join('');
- $('fishShareHint').textContent=choices.length?'咬钩后各鱼种的预计占比。':'';
+ $('fishShareHint').textContent=choices.length?'咬钩后各鱼种的预计占比。'+(preview.waitHint??''):'';
 }
 function castPreview(context){
  let depthHint='';
@@ -89,14 +138,25 @@ function castPreview(context){
  }else if(S.mode==='bottom'){
   depthHint='饵在水底 · 饵深 '+context.depth.toFixed(1)+' m';
  }
- return {choices:pool(context),depthHint};
+ const choices=pool(context),outlook=localOutlook(context,choices);
+ let waitHint='';
+ if((riverFishing()||mountainFishing())&&S.mode==='bottom'&&choices.length){
+  const typical=biteDelay(biteRate()*outlook.activity,.5,125)+1.3;
+  waitHint=caughtSoFar()<3?'前三条鱼有短等口保护。':'真口等待中位数约 '+Math.round(typical)+' 秒。';
+ }
+ return {choices,depthHint,outlook,waitHint};
+}
+function biteDelay(rate,roll,limit){
+ return Math.min(limit,3-Math.log(Math.max(.0001,1-roll))/rate);
 }
 function scheduleBite(context=spotContext(),preview=castPreview(context)){
  const gentle=caughtSoFar()<3;
- const outlook=bayFishing()?bayOutlook(context,preview.choices):null;
- const choices=outlook?.choices??null;
+ const outlook=preview.outlook;
+ // Even banks without a local bite-rate modifier use the forecast at cast time.
+ const choices=S.mode==='spin'?null:preview.choices;
  const rate=biteRate()*(outlook?.activity??1);
- const seconds=gentle?3+Math.random()*3:Math.min(choices?125:85,3-Math.log(Math.max(.0001,1-Math.random()))/rate);
+ const roll=Math.random();
+ const seconds=gentle?3+roll*3:biteDelay(rate,roll,outlook?125:85);
  return {gentle,seconds,choices,note:outlook?.note??''};
 }
 function rollFish(choices=pool()){
@@ -141,18 +201,18 @@ function loseHookAt(){
 }
 function activeGear(){return G.state==='idle'?S.gear:G.castGear??S.gear;}
 function rig(gear=activeGear()){
- const reel=GEAR.reel[gear.reel][2];
- return {rod:7*GEAR.rod[gear.rod][2],line:GEAR.line[gear.line][2],mechanism:3.5*reel,dragMax:[2,4,7][gear.reel],speed:(S.mode==='bottom'?6.5:5)*reel,torque:3.6*reel,length:rodDimensions[S.mode].length};
+ const [,,reel,dragMax,mechanism]=GEAR.reel[gear.reel];
+ return {rod:7*GEAR.rod[gear.rod][2],line:GEAR.line[gear.line][2],mechanism,dragMax,speed:(S.mode==='bottom'?6.5:5)*reel,torque:3.6*reel,length:rodDimensions[S.mode].length};
 }
 function displayNumber(value){return String(Number(value.toFixed(1)));}
-function displayFishWeight(weight,f){
- const kg=displayNumber(weight);
- return weight<1||(f&&grade(f,Number(kg))!==grade(f,weight))?Math.round(weight*1000)+' g':kg+' kg';
+function displayFishWeight(weight){
+ return weight<1?Math.round(weight*1000)+' g':weight.toFixed(2)+' kg';
 }
 function syncRig(){const r=rig();$('lock').textContent=S.locked?'解锁泄力':'锁轮';$('quickLock').textContent=S.locked?'解锁 · L':'锁轮 · L';$('quickLock').hidden=S.mode==='float';$('quickLock').setAttribute('aria-pressed',String(S.locked));$('drag').disabled=!!S.locked;$('dragPanel').hidden=S.mode==='float';$('power').value=S.power;$('power').disabled=G.state!=='idle';$('powerLabel').textContent=S.power+'% · '+castDistance()+' m';$('drag').value=S.drag;$('dragLabel').textContent=displayNumber(r.dragMax*S.drag/100)+' kgf';}
 function reelMotion(g,locked){
  const wind=g.reelSpeed||0,slip=g.outSpeed||0,net=slip-wind;
  const travel=net>.025?'净出线':net<-.025?'净回线':'线长持平';
+ if(g.lineOut>=spoolCapacity-10)return '线杯剩 '+displayNumber(spoolCapacity-g.lineOut)+' m · '+(locked?'已锁轮 · ':'')+travel;
  if(locked)return '已锁轮 · '+(g.hold&&wind<=.025?'摇不动':travel);
  if(slip>.025)return '泄力滑出 · '+travel;
  return g.hold&&g.dragWindScale<.88?'放慢摇轮 · '+travel:travel;
@@ -204,6 +264,7 @@ function fishHeading(dt,run,command){
  return G.swimForce*Math.cos(G.swimHeading-bearing);
 }
 // Overdamped line-axis motion. Only a taut line can pull the fish back.
+const spoolCapacity=120;
 function reelFightStep(dt,instant,r,along,run){
  const limit=S.locked?Infinity:r.dragMax*S.drag/100;
  const force=Math.max(0,along);
@@ -222,7 +283,8 @@ function reelFightStep(dt,instant,r,along,run){
  const free=Math.max(.15,G.distance+dt*Math.max(-1.9,mobility*demand));
  const path=free+G.raisedLine;
  if(wind>0){
-  const ceiling=S.locked?r.torque*.82:limit;
+  const tackleLimit=weakestPart(r,false).limit;
+  const ceiling=S.locked?tackleLimit*.85:limit;
   const lengthAtCeiling=(path-dt*mobility*ceiling)/(1+ceiling/ea);
   const headroom=(previous-lengthAtCeiling)/dt;
   if(S.locked){
@@ -241,8 +303,7 @@ function reelFightStep(dt,instant,r,along,run){
    G.dragWindScale=instant||(target===1&&previous-G.distance-oldLift>.15)?target:
     target+(previousScale-target)*Math.exp(-dt*(target<previousScale?11:4));
    wind*=G.dragWindScale;
-   const tackleLimit=weakestPart(r,false).limit;
-   if(!G.lift&&limit>tackleLimit*.65){
+   if(!G.lift&&limit>r.torque*.63){
     // Ease light-fish winding only when the drag can exceed the working load.
     const workLimit=Math.min(limit,tackleLimit);
     const relief=clamp((.75-Math.max(0,demand)/workLimit)/.2,0,1);
@@ -255,10 +316,14 @@ function reelFightStep(dt,instant,r,along,run){
  }else G.dragWindScale=1;
  const trial=Math.max(.2,previous-wind*dt);
  // Solve T = EA * max(0,(free + lift - mobility*dt*T)/trial - 1).
- const tension=Math.min(limit,Math.max(0,(path-trial)/(trial/ea+dt*mobility)));
+ // At the last turn the spool can no longer slip. Solve the same elastic
+ // equation with the full unstretched length before updating fish motion.
+ const atStop=(path-spoolCapacity)/(spoolCapacity/ea+dt*mobility);
+ const tension=Math.max(atStop,Math.min(limit,Math.max(0,(path-trial)/(trial/ea+dt*mobility))));
  G.distance=Math.max(.15,free-dt*mobility*tension);
  const actual=G.distance+G.raisedLine;
- G.lineOut=Math.max(trial,actual/(1+limit/ea));
+ G.lineOut=atStop>limit?spoolCapacity:Math.min(spoolCapacity,Math.max(trial,actual/(1+limit/ea)));
+ G.spoolExhausted=G.lineOut===spoolCapacity&&atStop>limit;
  G.outSpeed=(G.lineOut-trial)/dt;
  G.reelSpeed=(previous-trial)/dt;
  G.looseLine=Math.max(0,G.lineOut-actual);
@@ -348,6 +413,10 @@ function fightStep(dt,instant=false,headingCommand){
   G.distance=Math.min(G.distance,(G.castLength||6)+G.position+(G.handGive||0));
  }
  G.fishDepth=Math.max(.1,Math.min(spotContext(G.distance).depth*.50,G.distance*.081)*(run?.48:1));
+ if(G.playtest){
+  G.playtest.peakLoadKgf=Math.max(G.playtest.peakLoadKgf??0,G.load);
+  if(!hand&&S.locked)G.playtest.lockedDuringFight=true;
+ }
  G.wakeClock=(G.wakeClock||0)+dt;
  if(G.wakeClock>.2&&G.fishDepth<.65){
   G.wakeClock=0;G.wake=G.wake||[];
@@ -371,7 +440,7 @@ function fightStep(dt,instant=false,headingCommand){
  if(G.timer>=G.hookLossAt)return idle('鱼甩脱了，鱼钩和鱼的体型不合。');
  if(bottom&&G.slack>=bottomSlackLimit)return idle('底竿持续松线，鱼脱钩了。');
  if(!bottom&&!G.gentle&&G.slack>6)return idle('鱼线持续失去张力，鱼脱钩了。');
- if(!hand&&G.distance>120)return idle('线杯被拉空，鱼逃走了。');
+ if(!hand&&G.spoolExhausted)return idle('线杯被拉空，已放出 '+spoolCapacity+' m，鱼逃走了。');
  if(!G.onRack&&G.hold&&!settingHook&&G.distance<=(hand?1.1:1.8)&&G.looseLine<=.02&&G.load>.025)land();
 
 }
@@ -406,20 +475,34 @@ function prizeSound(g,record=false){
  const duration=Number.isFinite(cue.duration)?cue.duration:g==='star'?2.419:4.115;
  duck=Math.max(duck,duration+.1);
  playingPrize?.pause?.();
+ cue.volume=.7;
  cue.currentTime=0;
  cue.play?.().catch(()=>{});
  playingPrize=cue;
 }
 function toggleReelLock(){
  if(!started||modalType||G.onRack||S.mode==='float')return;
- S.locked=!S.locked;syncRig();renderHUD();
+ S.locked=!S.locked;recordDragEvent(S.locked?'lock':'unlock');syncRig();renderHUD();
 }
 $('lock').onclick=$('quickLock').onclick=toggleReelLock;
 document.addEventListener('keydown',e=>{
- if(e.code!=='KeyL'||e.repeat||e.altKey||e.ctrlKey||e.metaKey||['INPUT','SELECT','TEXTAREA'].includes(document.activeElement?.tagName))return;
+ const focus=document.activeElement;
+ if(e.code!=='KeyL'||e.repeat||e.altKey||e.ctrlKey||e.metaKey||['SELECT','TEXTAREA'].includes(focus?.tagName)||
+  (focus?.tagName==='INPUT'&&focus.type!=='range'))return;
  toggleReelLock();
 });
-$('drag').oninput=e=>{S.drag=+e.target.value;syncRig();};$('power').oninput=e=>{S.power=+e.target.value;sync();};
+function adjustDrag(value){
+ const setting=clamp(value,5,100);
+ if(S.mode==='float'||modalType||S.locked||setting===S.drag)return;
+ S.drag=setting;recordDragEvent('adjust');syncRig();
+}
+$('drag').oninput=e=>adjustDrag(+e.target.value);
+$('power').oninput=e=>aimAt(G.target,+e.target.value);
 $('lift').addEventListener('pointerdown',e=>{e.preventDefault();$('lift').setPointerCapture(e.pointerId);if(['fight','retrieve'].includes(G.state))G.lift=true;});
-canvas.addEventListener('wheel',e=>{if(S.mode==='float'||modalType)return;e.preventDefault();S.drag=clamp(S.drag+(e.deltaY<0?3:-3),5,100);syncRig();},{passive:false});
-document.addEventListener('keydown',e=>{if(e.key==='Shift'&&!modalType)G.lift=true;});document.addEventListener('keyup',e=>{if(e.key==='Shift')G.lift=false;});
+canvas.addEventListener('wheel',e=>{
+ if(S.mode==='float'||modalType)return;
+ e.preventDefault();
+ if(S.locked||!e.deltaY)return;
+ adjustDrag(S.drag+(e.deltaY<0?3:-3));
+},{passive:false});
+document.addEventListener('keydown',e=>{if(e.key==='Shift'&&!modalType&&['fight','retrieve'].includes(G.state))G.lift=true;});document.addEventListener('keyup',e=>{if(e.key==='Shift')G.lift=false;});
