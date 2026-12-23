@@ -16,13 +16,55 @@ body.rod-comparison .lake canvas{inset:0;height:100%}
 body.rod-comparison>*,body.rod-comparison .shell>*{display:none}
 body.rod-comparison .shell,body.rod-comparison .shell .lake{display:block;margin:0;padding:0;width:100%;max-width:none;height:100vh}
 .fish-outlook{border-top:1px solid var(--line);padding-top:9px;margin:9px 0 12px}.fish-outlook summary{cursor:pointer;color:var(--gold);font-size:13px}.fish-outlook p{margin:5px 0}.fish-target{margin-bottom:16px}.northern-fish{list-style:none;margin:0;padding:0}.northern-fish li{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;padding:6px 0;border-top:1px solid var(--line)}.fish-outlook p:empty{display:none}.fish-outlook #landingPresets[hidden]{display:none}.fish-outlook #landingPresets{margin:7px 0 9px;gap:5px}.fish-outlook #landingPresets button{white-space:normal}#landingPresets button[aria-pressed="true"]{border-color:var(--gold);color:var(--gold)}.fish-outlook#riverNotebook li{display:block}.fish-outlook ul{list-style:none;margin:5px 0;padding:0}.fish-outlook li{display:flex;justify-content:space-between;gap:8px;padding:2px 0;border-bottom:1px solid var(--line);font-size:13px}.fish-outlook li span:last-child{color:var(--gold);font-variant-numeric:tabular-nums;white-space:nowrap}
+#gmClock{padding:4px 9px;background:#102522ab;font-variant-numeric:tabular-nums}
+#gmTag{font-size:11px;letter-spacing:1px;color:var(--gold)}
+#gmClock[aria-pressed=true]{border-color:var(--gold)}
+.gm-set{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:16px 0}
+.gm-set input{background:#0f2021;border:1px solid var(--line);color:#fff;color-scheme:dark;padding:8px;border-radius:7px;font-size:21px}
+.gm-times{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin-bottom:20px}
+.gm-times b{display:block;font-size:20px;color:var(--gold)}
+.gm-times small{color:#bacac5}
+.big-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:16px;padding:13px 0;border-top:1px solid var(--line)}
+.big-row .meter{height:4px;margin:7px 0}
+.big-row .meter i{background:#dabe82}
+.review #gmTag{display:none}
+.gear-brief{background:#223637;border-left:3px solid #ddc28b;padding:9px 13px;margin:10px 0 14px;border-radius:4px}
+.gear-brief p{margin:4px 0 0}
+.gear-brief+.cards .tile{display:flex;flex-direction:column;padding:14px}
+.gear-brief+.cards .tile p{margin:4px 0 8px}
+.gear-brief+.cards .tile button{margin-top:auto}
+#content:has(.gear-brief) .tabs{margin-bottom:8px}
+#content:has(.gear-brief)>.note{margin:8px 0}
+.bell-test button{transition:none}
+.bell-test :is(.sidebar,.lake>:not(canvas,.console),.console>:not(.rack),.rack>:not([id^="slot"]),nav button:not(#drills),#toast){visibility:hidden!important}
+.bell-test .shell{grid-template-columns:1fr}
+.bell-test .lake{padding-bottom:0}
+.bell-test .lake canvas{height:calc(100% - 76px)}
+.bell-test .sidebar,.bell-test .console>:not(.rack){display:none}
+.bell-test .console{display:block;padding:16px 10px 22px}
+.bell-test .rack{justify-content:center;gap:12px}
+.bell-test .rack>:not([id^="slot"]){display:none}
+.bell-test .rack button{min-width:76px;padding:10px}
+#fightCue{position:absolute;z-index:2;top:22px;left:50%;transform:translateX(-50%);width:290px;padding:10px 15px 12px;background:#0c211fee;color:#efe8d2;border:1px solid #d6ca9e54;border-radius:9px;box-shadow:0 3px 16px #0003;pointer-events:none;font-size:14px}
+#fightCue div{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#fishMove{color:#b6ded5}
+#cueMode{transition:none;padding:2px 7px;font-size:12px;pointer-events:auto;color:#eddfb9;background:#30463f}
+#cueMode[aria-pressed=true]{background:#b8e6d8;color:#15352f}
+@media(max-width:780px){#fightCue{top:78px;width:236px;font-size:12px}}
+#fightCue .meter{display:block;margin:7px 0 0;height:4px;background:#ffffff25}
+#energyFill{display:block;height:100%;background:#7ecab8}
+#fightCue[data-phase=warning] #fishMove,#fightCue[data-phase=run] #fishMove{color:#ffbd70}
+#fightCue[data-phase=warning]{border-color:#ffbd70}
+#fightCue[data-phase=opening] #fishMove{color:#cce889}
+.review-blind #fightCue{visibility:hidden}
+@media(max-width:680px){#fightCue{top:112px;width:214px;padding:6px 9px;font-size:11px;left:50%}}
 </style></head><body>
 <header><div><h1>静水远行</h1><div class="english">STILLWATER / FISHING JOURNAL</div></div><nav aria-label="游戏菜单"><button data-menu="base">回基地</button><button data-menu="keep">鱼护 <span id="keepCount">0</span>/12</button><button data-menu="book">图鉴</button><button id="drills">试竿</button><button data-menu="guide">手册 / 存档</button></nav><button id="musicToggle" type="button">音乐 · 开</button><div class="wallet" id="wallet"></div></header>
 <audio id="trophyStar" src="trophy-star.wav" preload="auto"></audio>
 <audio id="trophyBlue" src="trophy-blue.wav" preload="auto"></audio>
 <audio id="castSplash" src="cast-splash.wav" preload="auto"></audio>
-<audio id="score" src="雾湾晨曲.wav" loop preload="none"></audio><main class="shell"><section class="lake" aria-label="点击水面选择抛投位置"><canvas id="scene"></canvas><div class="location"><small>当前水域</small><h2 id="locationName"></h2><small id="locationInfo"></small></div><div class="weather"><span id="clock"></span><small id="weather"></small></div><div class="spot-buttons" id="spots"></div><div class="message" aria-live="polite"><span class="phase" id="phase">READY TO CAST</span><span id="message"></span></div><div class="console"><div class="rack" aria-label="竿架"><button id="slot0">1 · 手竿</button><button id="slot1">2 · 底钓</button><button id="slot2">3 · 手竿</button><button id="recallFloat" type="button" hidden>收竿</button><button id="lens" aria-pressed="false">看漂</button><button id="quickLock" type="button" aria-pressed="false">锁轮 · L</button><label>音乐 <input id="volume" type="range" min="0" max="100" value="8"></label></div><div><label id="loadLabel">钓组负载</label><span class="value" id="tensionValue">0%</span><div class="meter"><i id="tensionBar" style="width:0"></i></div></div><div><label id="progressLabel">到岸距离</label><span class="value" id="progressValue">—</span><div class="meter"><i id="progressBar" style="width:0"></i></div></div><button class="primary action" id="action">抛竿</button></div></section>
-<aside class="sidebar"><div id="areaMap" aria-label="水域示意图"></div><div><div class="section-title">钓法 / METHOD</div><div class="methods"><button data-mode="float">手竿</button><button data-mode="bottom">底钓</button></div><p class="note" id="methodNote"></p></div><div><div class="section-title">钓组 / TACKLE</div><div class="field"><label for="bait">钩饵 / 拟饵</label><select id="bait"></select></div><div class="field"><label for="hook">钩号</label><select id="hook"><option value="0">16 号 · 小鱼</option><option value="1">10 号 · 中鱼</option><option value="2">4 号 · 大鱼</option></select></div><div id="depthField"><div class="field"><label for="depth">饵深</label><span id="depthLabel"></span></div><input id="depth" type="range" min="0.3" max="9" step="0.1" value="1.5"></div><div id="speedField" hidden><div class="field"><label for="speed">收饵速度</label><span id="speedLabel"></span></div><input id="speed" type="range" min="1" max="3" step="1" value="2"></div><div class="field"><label for="power">抛投力度</label><span id="powerLabel"></span></div><input id="power" type="range" min="15" max="100" value="55"><div id="dragPanel"><div class="field"><label for="drag">泄力阈值</label><span id="dragLabel"></span></div><input id="drag" type="range" min="5" max="100" value="55"><button id="lock" style="width:100%;margin:8px 0">锁轮</button></div><div id="steps" hidden><button id="forward">前移放竿</button> <button id="back">后退回拔</button></div><button id="lift" style="width:100%;touch-action:none">按住提竿 / 抽饵</button><div id="telemetry" class="note" aria-live="off"></div><details class="fish-outlook" open><summary id="fishSummary">预计鱼情</summary><p class="note" id="fit"></p><p class="note" id="fishDepthHint"></p><nav class="tabs" id="landingPresets" aria-label="设置底钓落点" hidden></nav><ul id="fishDistribution"></ul><p class="note" id="fishShareHint"></p></details><details class="fish-outlook" id="riverNotebook" hidden><summary>松林河实钓记录</summary><p class="note" id="riverNotebookInfo"></p><p class="note" id="riverNotebookEmpty"></p><ul id="riverNotebookRows"></ul><button data-playtest-export>导出试玩记录</button></details><div class="gear"><span>鱼竿</span><span id="rodName"></span></div><div class="gear"><span>卷线器</span><span id="reelName"></span></div><div class="gear"><span>鱼线</span><span id="lineName"></span></div></div><div><div class="section-title">成长 / PROGRESS</div><div id="level"></div><div class="meter"><i id="xpBar"></i></div><p class="note" id="records"></p><p class="note" id="targetHint" hidden></p></div><div class="journal"><div class="section-title">湖畔手记</div><div id="log"></div></div><div class="bottom" id="saveStatus">进度自动保存在此浏览器</div></aside></main>
+<audio id="score" src="雾湾晨曲.wav" loop preload="none"></audio><main class="shell"><section class="lake" aria-label="点击水面选择抛投位置"><canvas id="scene"></canvas><div id="fightCue" hidden><div><span id="fishEnergy"></span><b id="fishMove"></b><button id="cueMode" title="切换文字引导与水面模式 · H" aria-pressed="false">引导 H</button></div><span class="meter"><i id="energyFill"></i></span></div><div class="location"><small>当前水域</small><h2 id="locationName"></h2><small id="locationInfo"></small></div><div class="weather"><button type="button" id="gmClock" title="GM 调时 · G" aria-label="GM 调时"><span id="clock"></span> <b id="gmTag">GM</b></button><small id="weather"></small></div><div class="spot-buttons" id="spots"></div><div class="message" aria-live="polite"><span class="phase" id="phase">READY TO CAST</span><span id="message"></span></div><div class="console"><div class="rack" aria-label="竿架"><button id="slot0">1 · 手竿</button><button id="slot1">2 · 底钓</button><button id="slot2">3 · 手竿</button><button id="recallFloat" type="button" hidden>收竿</button><button id="lens" aria-pressed="false">看漂</button><button id="quickLock" type="button" aria-pressed="false">锁轮 · L</button><label>音乐 <input id="volume" type="range" min="0" max="100" value="8"></label></div><div><label id="loadLabel">钓组负载</label><span class="value" id="tensionValue">0%</span><div class="meter"><i id="tensionBar" style="width:0"></i></div></div><div><label id="progressLabel">到岸距离</label><span class="value" id="progressValue">—</span><div class="meter"><i id="progressBar" style="width:0"></i></div></div><button class="primary action" id="action">抛竿</button></div></section>
+<aside class="sidebar"><div id="areaMap" aria-label="水域示意图"></div><div><div class="section-title">钓法 / METHOD</div><div class="methods"><button data-mode="float">手竿</button><button data-mode="bottom">底钓</button></div><p class="note" id="methodNote"></p></div><div><div class="section-title">钓组 / TACKLE</div><div class="field"><label for="bait">钩饵 / 拟饵</label><select id="bait"></select></div><div class="field"><label for="hook">钩号</label><select id="hook"><option value="0">16 号 · 小鱼</option><option value="1">10 号 · 中鱼</option><option value="2">4 号 · 大鱼</option></select></div><div id="depthField"><div class="field"><label for="depth">饵深</label><span id="depthLabel"></span></div><input id="depth" type="range" min="0.3" max="9" step="0.1" value="1.5"></div><div id="speedField" hidden><div class="field"><label for="speed">收饵速度</label><span id="speedLabel"></span></div><input id="speed" type="range" min="1" max="3" step="1" value="2"></div><div class="field"><label for="power">抛投力度</label><span id="powerLabel"></span></div><input id="power" type="range" min="15" max="100" value="55"><div id="dragPanel"><div class="field"><label for="drag">泄力阈值</label><span id="dragLabel"></span></div><input id="drag" type="range" min="5" max="100" value="55"><small id="dragRisk" hidden style="color:#ffb294"></small><button id="lock" style="width:100%;margin:8px 0">锁轮</button></div><div id="steps" hidden><button id="forward">前移放竿</button> <button id="back">后退回拔</button></div><button id="lift" style="width:100%;touch-action:none">按住提竿 / 抽饵</button><div id="telemetry" class="note" aria-live="off"></div><details class="fish-outlook" open><summary id="fishSummary">预计鱼情</summary><p class="note" id="fit"></p><p class="note" id="fishDepthHint"></p><nav class="tabs" id="landingPresets" aria-label="设置底钓落点" hidden></nav><ul id="fishDistribution"></ul><p class="note" id="fishShareHint"></p></details><details class="fish-outlook" id="riverNotebook" hidden><summary>松林河实钓记录</summary><p class="note" id="riverNotebookInfo"></p><p class="note" id="riverNotebookEmpty"></p><ul id="riverNotebookRows"></ul><button data-playtest-export>导出试玩记录</button></details><div class="gear"><span>鱼竿</span><span id="rodName"></span></div><div class="gear"><span>卷线器</span><span id="reelName"></span></div><div class="gear"><span>鱼线</span><span id="lineName"></span></div></div><div><div class="section-title">成长 / PROGRESS</div><div id="level"></div><div class="meter"><i id="xpBar"></i></div><p class="note" id="records"></p><p class="note" id="targetHint" hidden></p></div><div class="journal"><div class="section-title">湖畔手记</div><div id="log"></div></div><div class="bottom" id="saveStatus">进度自动保存在此浏览器</div></aside></main>
 <div class="welcome" id="welcome"><div class="welcome-content"><div class="english">STILLWATER</div><h2>静水远行</h2><p>晨雾还未散去，湖面传来第一声鱼讯。带上你的钓具，从白桦湖出发，去寻找下一条值得记住的鱼。</p><p>从芦苇湾看漂起竿。带鱼回基地，看看鱼市今天收什么，再决定下一趟带哪支竿。</p><button class="primary" id="start">开始远行</button><button id="listen">试听《雾湾晨曲》</button><button id="intro">先看垂钓指南</button><p class="note">原创单人网页钓鱼游戏 · 玩法参考《俄罗斯钓鱼3》</p></div></div>
 <div class="overlay" id="modal" hidden><section class="panel" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="panel-head"><h2 id="modalTitle"></h2><button id="close" aria-label="关闭">关闭</button></div><div id="content"></div></section></div><div class="toast" id="toast" role="status"></div><input type="file" id="importFile" accept=".json,application/json" hidden>
 <script>
@@ -84,10 +126,11 @@ function grade(f,w){return w>=f.blue?'blue':w>=f.trophy?'star':w>=f.qualified?'n
 function fishValue(f,w){return Math.max(1,Math.round(w*f.price*gradePrice[grade(f,w)]));}
 function catchBadge(g){return '<span class="catch-grade '+g+'">'+gradeLabels[g]+'</span>';}
 const GEAR={
- rod:[['入门竿组',0,1],['碳素竿组',180,1.35],['竞钓竿组',620,1.8]],
- // Name, price, gearing, maximum drag (kgf), mechanism rating (kgf).
- reel:[['基础卷线器',0,1,2,3.5],['顺滑 2000',160,1.35,4,6],['精工 4000',540,1.8,6,9]],
- line:[['尼龙 7 kg',0,7],['尼龙 11 kg',140,11],['编织 16 kg',480,16]]
+ rod:[['入门竿组',0,1],['碳素竿组',180,1.35],['竞钓竿组',620,1.8],['强攻竿组',1150,2.6],['重载竿组',2200,3.6]],
+ // Name, price, gearing, maximum drag (kgf), mechanism (kgf), capacity (m), winding torque.
+ reel:[['基础卷线器',0,1,2,3.5,120,3.6],['顺滑 2000',160,1.35,4,6,120,4.86],['精工 4000',540,1.8,6,9,120,6.48],
+  ['远征 6000',1350,1.85,10,17,180,10],['深渊 9000',2600,1.9,14,26,300,14]],
+ line:[['尼龙 7 kg',0,7],['尼龙 11 kg',140,11],['编织 16 kg',480,16],['编织 22 kg',900,22],['编织 30 kg',1650,30]]
 };
 const baseOutings={
  float:{mode:'float',spot:0,hook:0,bait:'worm',power:55,target:{x:.32,y:.65},label:'小钩手竿'},
@@ -99,7 +142,7 @@ const fishTargets={
  bream:{...baseOutings.bottom,water:0,habitat:'深槽',detail:'把至少 450 克的欧鳊收入鱼护，带回基地交单。'},
  perch:{...baseOutings.perch,detail:'在松林河钓到一条河鲈。'},
  catfish:{water:1,spot:2,mode:'bottom',hook:1,bait:'worm',hab:'hole',timed:true,detail:'在松林河钓到一条欧洲六须鲶。',
-  gearNote:'建议配 4 kgf 轮，用 10 号钩先找常规体型。4 号钩较容易遇到会拉空线杯的大鱼。'},
+  gearNote:'建议配 4 kgf 轮，用 10 号钩先找常规体型。换 4 号钩守大鱼时，建议用远征或深渊轮，匹配重竿和编织线。'},
  burbot:{water:2,spot:2,mode:'bottom',hook:1,bait:'worm',hab:'hole',timed:true,detail:'在北境山湖钓到一条江鳕。',
   gearNote:'基础 2 kgf 轮可以应付常规江鳕，4 kgf 轮能更快收鱼。'},
  grayling:{water:2,spot:0,mode:'float',hook:0,bait:'larva',habitat:'近岸流水',power:36,depth:1,target:{x:.48,y:.60},timed:true,
@@ -109,7 +152,14 @@ const fishTargets={
   gearNote:'建议配 4 kgf 轮。等鱼收力后再提竿收走余线。'}
 };
 const northernFish=['burbot','grayling','zander'];
-function defaults(){return {v:1,weightGrades:true,money:150,breamOrderDone:false,targetFish:null,riverCatches:[],xp:0,water:0,spot:0,mode:'bottom',bait:'worm',hook:0,depth:1.5,speed:2,gear:{rod:0,reel:0,line:0},baitStock:{worm:25,bread:20,corn:10,larva:10},keep:[],book:{},pending:null,time:390,casts:0,seen:false,drag:95,locked:false,power:55};}
+const bigFishGoals=[
+ {id:'carp4',species:'carp',kg:4,reward:400,hint:'白桦湖 · 芦苇湾泥底，傍晚用玉米和 4 号钩。'},
+ {id:'zander3',species:'zander',kg:3,reward:550,hint:'北境 · 石壁下岩底，18 时用蚯蚓和 4 号钩。'},
+ {id:'catfish5',species:'catfish',kg:5,reward:850,hint:'松林河 · 汇流深槽，入夜用蚯蚓和 4 号钩，建议从 6 kgf 轮起步。'},
+ {id:'catfish8',species:'catfish',kg:8,reward:1500,hint:'试试远征 6000，留出第一冲的线杯余量。'},
+ {id:'catfish11',species:'catfish',kg:11,reward:2600,hint:'用深渊 9000 配重载竿线，强冲前记得解锁。'}
+];
+function defaults(){return {v:1,bigRewards:[],weightGrades:true,money:150,breamOrderDone:false,targetFish:null,riverCatches:[],xp:0,water:0,spot:0,mode:'bottom',bait:'worm',hook:0,depth:1.5,speed:2,gear:{rod:0,reel:0,line:0},baitStock:{worm:25,bread:20,corn:10,larva:10},keep:[],book:{},pending:null,time:390,casts:0,seen:false,drag:95,locked:false,power:55};}
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n)),num=(n,d,a=0,b=1e8)=>typeof n==='number'&&Number.isFinite(n)?clamp(n,a,b):d;
 function readCastNote(n){
  if(!n || !['grass','silt','hole','rock','current','wood'].includes(n.hab) || !Object.hasOwn(BAITS,n.bait) ||
@@ -225,7 +275,8 @@ function readBookEntry(f,b,save,weightGrades){
  return {count,best,stars:Math.min(stars,count-blues),blues,waters:[...waters],bestByWater};
 }
 function validCatch(c){const f=FISH.find(f=>f.id===c?.species);if(!f||typeof c.id!=='string'||!/^[a-zA-Z0-9_.-]{1,100}$/.test(c.id)||!Number.isFinite(c.weight)||c.weight<f.min||c.weight>f.max)return null;return {note:readCastNote(c.note),id:c.id.slice(0,100),species:f.id,weight:c.weight,record:c.record===true,value:fishValue(f,c.weight),water:Number.isInteger(c.water)&&WATERS[c.water]?c.water:0};}
-function clean(raw){if(!raw||typeof raw!=='object'||Array.isArray(raw)||raw.v!==1)throw Error('不支持的存档版本');const d=defaults();for(const k of ['money','xp','time','casts'])d[k]=num(raw[k],d[k]);d.breamOrderDone=raw.breamOrderDone===true;d.targetFish=typeof raw.targetFish==="string"&&Object.hasOwn(fishTargets,raw.targetFish)?raw.targetFish:null;d.hook=num(raw.hook,0,0,2)|0;d.water=num(raw.water,0,0,2)|0;d.spot=num(raw.spot,0,0,2)|0;d.mode=MODES[raw.mode]?raw.mode:'float';d.bait=BAITS[raw.bait]?raw.bait:'worm';d.depth=num(raw.depth,1.5,.3,9);d.speed=num(raw.speed,2,1,3)|0;for(const k in GEAR)d.gear[k]=num(raw.gear?.[k],0,0,2)|0;for(const k in d.baitStock)d.baitStock[k]=num(raw.baitStock?.[k],d.baitStock[k],0,999)|0;const ids=new Set();const riverIds=new Set();d.riverCatches=(Array.isArray(raw.riverCatches)?raw.riverCatches:[]).slice(0,riverCatchLimit).map(readRiverCatch).filter(c=>c&&!riverIds.has(c.id)&&riverIds.add(c.id));d.keep=(Array.isArray(raw.keep)?raw.keep:[]).map(validCatch).filter(c=>c&&!ids.has(c.id)&&ids.add(c.id)).slice(0,12);d.pending=validCatch(raw.pending);if(d.pending&&ids.has(d.pending.id))d.pending=null;for(const f of FISH){const b=raw.book?.[f.id];if(b&&b.count>0)d.book[f.id]=readBookEntry(f,b,d,raw.weightGrades===true);}d.seen=!!raw.seen;d.drag=num(raw.drag,95,5,100);d.locked=false;d.power=num(raw.power,55,15,100);
+function clean(raw){if(!raw||typeof raw!=='object'||Array.isArray(raw)||raw.v!==1)throw Error('不支持的存档版本');const d=defaults();for(const k of ['money','xp','time','casts'])d[k]=num(raw[k],d[k]);d.breamOrderDone=raw.breamOrderDone===true;d.targetFish=typeof raw.targetFish==="string"&&Object.hasOwn(fishTargets,raw.targetFish)?raw.targetFish:null;d.hook=num(raw.hook,0,0,2)|0;d.water=num(raw.water,0,0,2)|0;d.spot=num(raw.spot,0,0,2)|0;d.mode=MODES[raw.mode]?raw.mode:'float';d.bait=BAITS[raw.bait]?raw.bait:'worm';d.depth=num(raw.depth,1.5,.3,9);d.speed=num(raw.speed,2,1,3)|0;for(const k in GEAR)d.gear[k]=num(raw.gear?.[k],0,0,GEAR[k].length-1)|0;for(const k in d.baitStock)d.baitStock[k]=num(raw.baitStock?.[k],d.baitStock[k],0,999)|0;const ids=new Set();const riverIds=new Set();d.riverCatches=(Array.isArray(raw.riverCatches)?raw.riverCatches:[]).slice(0,riverCatchLimit).map(readRiverCatch).filter(c=>c&&!riverIds.has(c.id)&&riverIds.add(c.id));d.keep=(Array.isArray(raw.keep)?raw.keep:[]).map(validCatch).filter(c=>c&&!ids.has(c.id)&&ids.add(c.id)).slice(0,12);d.pending=validCatch(raw.pending);if(d.pending&&ids.has(d.pending.id))d.pending=null;for(const f of FISH){const b=raw.book?.[f.id];if(b&&b.count>0)d.book[f.id]=readBookEntry(f,b,d,raw.weightGrades===true);}d.seen=!!raw.seen;d.drag=num(raw.drag,95,5,100);d.locked=false;d.power=num(raw.power,55,15,100);
+ if(Array.isArray(raw.bigRewards))d.bigRewards=bigFishGoals.filter(g=>raw.bigRewards.includes(g.id)).map(g=>g.id);
  const {x,y}=raw.aim??{};
  if(Number.isFinite(x)&&x>=.15&&x<=.88&&Number.isFinite(y)&&y>=.4&&y<=.8)d.aim={x,y};
  return d;
@@ -238,6 +289,10 @@ let pickupAt=-Infinity;
 const reviewSeed=Number(reviewParams?.get('seed')??42)>>>0;
 let reviewRng=reviewSeed;
 function fightRandom(){
+ if(G.practice){
+  G.practiceRng=(Math.imul(G.practiceRng,1664525)+1013904223)>>>0;
+  return G.practiceRng/4294967296;
+ }
  if(!reviewMode)return Math.random();
  reviewRng=(Math.imul(reviewRng,1664525)+1013904223)>>>0;
  return reviewRng/4294967296;
@@ -286,9 +341,10 @@ function beginPlaytestCast(context,preview){
   habitat:habitatName(context.hab,S.water,S.spot),target:{...G.target},power:S.power,
   distanceM:playtestNumber(context.distance),waterDepthM:playtestNumber(context.depth),baitDepthM:playtestNumber(baitDepth(context)),
   bait:BAITS[S.bait][0],hook:[16,10,4][S.hook],castMinute:Math.floor(S.time)%1440,earlyHelp:G.gentle,
-  gear:{rod:gear.rod,line:gear.line,reel:S.mode==='float'?null:gear.mechanism},
+  clockFrozen,gear:{rod:gear.rod,line:gear.line,reel:S.mode==='float'?null:gear.mechanism,capacityM:S.mode==='float'?null:gear.capacity},
   drag:S.mode==='float'?null:{setting:S.drag,maxKgf:gear.dragMax,locked:S.locked},
   forecast:preview.choices.map(entry=>({species:entry.f.id,weight:entry.w})),waitSeconds:0,biteCount:0};
+ if(S.mode==='bottom')G.playtest.probes=[];
  savePlaytestRow(G.playtest);
 }
 function recordDragEvent(action){
@@ -320,6 +376,7 @@ function reportCastStatus(status,reason,g=G){
     row.endOutSpeedMps=playtestNumber(g.outSpeed);
    }
   }
+  if(row.control)for(const key of Object.keys(row.control))row.control[key]=playtestNumber(row.control[key]);
   if(row.peakLoadKgf!==undefined)row.peakLoadKgf=playtestNumber(row.peakLoadKgf);
   if(g.fish&&(status==='landed'||status==='lost'))row.fish={species:g.fish.species,weightKg:g.fish.weight};
   g.playtest=null;
@@ -351,7 +408,7 @@ function resetLine(g){
 function idle(message,outcome=G.state==='fight'?'lost':'recalled'){
  const rackSlot=parked.findIndex(entry=>entry?.game===G);
  if(rackSlot<0)releaseAction();
- G.onRack=false;if(G.practice&&endPractice(message||'练习结束'))return;
+ G.onRack=false;if(G.practice&&endPractice(message||'练习结束',true))return;
  reportCastStatus(outcome,message||'收竿');
  resetLine(G);
  if(message){const notice=rackSlot<0?message:(rackSlot+1)+' 号竿 · '+message;log(notice);toast(notice);}
@@ -360,8 +417,10 @@ function idle(message,outcome=G.state==='fight'?'lost':'recalled'){
 function compatible(){return FISH.filter(f=>f.waters.includes(S.water)&&f.modes.includes(S.mode)&&f.baits.includes(S.bait));}
 $('hook').onchange=e=>{S.hook=Number(e.target.value);sync();save();};
 function normalizeBait(){const keys=S.mode==='spin'?['spoon','spinner','minnow']:['worm','bread','corn','larva'];if(!keys.includes(S.bait))S.bait=keys[0];$('bait').innerHTML=keys.map(k=>'<option value="'+k+'">'+BAITS[k][0]+(k==='worm'?' · 免费':S.mode==='spin'?'':' · '+S.baitStock[k])+'</option>').join('');$('bait').value=S.bait;}
-function sync(){$('hook').value=S.hook;$('hook').disabled=G.state!=='idle';$('steps').hidden=S.mode!=='float';areaMap();normalizeBait();syncRig();$('wallet').textContent='₽ '+Math.floor(S.money).toLocaleString();$('keepCount').textContent=S.keep.length;$('locationName').textContent=WATERS[S.water].name;$('locationInfo').textContent=WATERS[S.water].sub+' / '+WATERS[S.water].spots[S.spot];$('spots').innerHTML=WATERS[S.water].spots.map((n,i)=>'<button data-spot="'+i+'" class="'+(i===S.spot?'active':'')+'">'+n+'</button>').join('');document.querySelectorAll('[data-mode]').forEach(b=>{b.classList.toggle('active',b.dataset.mode===S.mode);b.disabled=G.state!=='idle';});$('bait').disabled=$('depth').disabled=$('speed').disabled=G.state!=='idle';$('depth').value=S.depth;$('speed').value=S.speed;$('depthField').hidden=S.mode!=='float';$('speedField').hidden=S.mode!=='spin';$('depthLabel').textContent=S.depth.toFixed(1)+' m';$('speedLabel').textContent=['','慢速','匀速','快速'][S.speed];$('rodName').textContent=(S.mode==='float'?'多节手竿 ':S.mode==='bottom'?'底钓竿 ':'路亚竿 ')+displayNumber(rig().length)+' m · '+displayNumber(rig().rod)+' kgf';$('reelName').textContent=S.mode==='float'?'无卷线器 · 固定线':rig().dragMax+' kgf 泄力';$('lineName').textContent=GEAR.line[activeGear().line][0];$('methodNote').textContent={float:'1–3 切换竿位，再按当前竿位放下或拿起。冲刺前移放竿，收力后回拔。轻颤时等口，漂尖持续下沉、顶起或横走时按住 0.2 秒刺鱼。',bottom:'铃响后可回来拿竿。遛鱼时连续松线 6 秒会脱钩。按 L 切换锁轮。',spin:'抛投后按住收饵。移动的拟饵吸引掠食鱼，攻击时立即刺鱼。'}[S.mode];syncLandingHint();syncRiverNotebook();$('level').textContent='Lv. '+level()+' · '+['初识水面','湖畔常客','熟练钓手','远行钓者'][Math.min(3,level()-1)];const lo=(level()-1)**2*100,hi=level()**2*100;$('xpBar').style.width=(S.xp-lo)/(hi-lo)*100+'%';$('records').textContent=Object.keys(S.book).length+' 种鱼已发现 · 累计 '+Object.values(S.book).reduce((a,b)=>a+b.count,0)+' 条';syncFishTarget();$('log').innerHTML=logs.map(t=>'<p>'+t+'</p>').join('');}
-function cast(){if(S.mode==='spin'&&rackBusy()){toast('请先收回架上的钓竿。');return;}if(!started||modalType||G.state!=='idle')return;if(!compatible().length){toast('当前钓组没有目标鱼，换一种饵试试。');return;}if(S.bait!=='worm' && !(S.baitStock[S.bait]>0)){toast('饵料用完，可改用免费蚯蚓。');return;}if(S.bait!=='worm')S.baitStock[S.bait]--;const context=spotContext(),preview=castPreview(context),schedule=scheduleBite(context,preview);S.casts++;G={...G,state:'casting',onRack:false,castGear:{...S.gear},castNote:{...context,rod:slot,spot:S.spot,hook:S.hook,bait:S.bait,outlook:schedule.note,preview},gentle:schedule.gentle,floatRestLeft:0,floatRest:null,biteChoices:schedule.choices,waitLeft:schedule.seconds,waitElapsed:0,timer:castDuration,fish:null,hold:false,castMode:S.mode,tension:0,distance:context.distance,lineOut:context.distance,castLength:context.distance,fishForce:0,load:0,outSpeed:0,reelSpeed:0,lift:false,mechanical:0,energy:1,over:0,slack:0,surge:5+Math.random()*3,surgeTime:0,castRipple:0};beginPlaytestCast(context,preview);save();sync();sound(350,.1);}
+function sync(){$('hook').value=S.hook;$('hook').disabled=G.state!=='idle';$('steps').hidden=S.mode!=='float';areaMap();normalizeBait();syncRig();$('wallet').textContent='₽ '+Math.floor(S.money).toLocaleString();$('keepCount').textContent=S.keep.length;$('locationName').textContent=WATERS[S.water].name;$('locationInfo').textContent=WATERS[S.water].sub+' / '+WATERS[S.water].spots[S.spot];$('spots').innerHTML=WATERS[S.water].spots.map((n,i)=>'<button data-spot="'+i+'" class="'+(i===S.spot?'active':'')+'">'+n+'</button>').join('');document.querySelectorAll('[data-mode]').forEach(b=>{b.classList.toggle('active',b.dataset.mode===S.mode);b.disabled=G.state!=='idle';});$('bait').disabled=$('depth').disabled=$('speed').disabled=G.state!=='idle';$('depth').value=S.depth;$('speed').value=S.speed;$('depthField').hidden=S.mode!=='float';$('speedField').hidden=S.mode!=='spin';$('depthLabel').textContent=S.depth.toFixed(1)+' m';$('speedLabel').textContent=['','慢速','匀速','快速'][S.speed];$('rodName').textContent=(S.mode==='float'?'多节手竿 ':S.mode==='bottom'?'底钓竿 ':'路亚竿 ')+displayNumber(rig().length)+' m · '+displayNumber(rig().rod)+' kgf';$('reelName').textContent=S.mode==='float'?'无卷线器 · 固定线':rig().dragMax+' kgf 泄力';$('lineName').textContent=GEAR.line[activeGear().line][0];$('methodNote').textContent={float:'1–3 切换竿位，再按当前竿位放下或拿起。冲刺前移放竿，收力后回拔。轻颤时等口，漂尖持续下沉、顶起或横走时按住 0.2 秒刺鱼。',bottom:'轻响可能停下，持续响铃再接竿。遛鱼时连续松线 6 秒会脱钩。按 L 切换锁轮。',spin:'抛投后按住收饵。移动的拟饵吸引掠食鱼，攻击时立即刺鱼。'}[S.mode];syncLandingHint();syncRiverNotebook();$('level').textContent='Lv. '+level()+' · '+['初识水面','湖畔常客','熟练钓手','远行钓者'][Math.min(3,level()-1)];const lo=(level()-1)**2*100,hi=level()**2*100;$('xpBar').style.width=(S.xp-lo)/(hi-lo)*100+'%';$('records').textContent=Object.keys(S.book).length+' 种鱼已发现 · 累计 '+Object.values(S.book).reduce((a,b)=>a+b.count,0)+' 条';syncFishTarget();$('log').innerHTML=logs.map(t=>'<p>'+t+'</p>').join('');}
+function cast(){if(S.mode==='spin'&&rackBusy()){toast('请先收回架上的钓竿。');return;}if(!started||modalType||G.state!=='idle')return;if(!compatible().length){toast('当前钓组没有目标鱼，换一种饵试试。');return;}if(S.bait!=='worm' && !(S.baitStock[S.bait]>0)){toast('饵料用完，可改用免费蚯蚓。');return;}if(S.bait!=='worm')S.baitStock[S.bait]--;const context=spotContext(),preview=castPreview(context),schedule=scheduleBite(context,preview);S.casts++;
+ const seed=Math.random(),pattern=S.mode==='bottom'?bottomPattern(schedule.seconds,seed,schedule.gentle):null;
+ G={...G,pattern,probe:null,probeIndex:0,state:'casting',onRack:false,castGear:{...S.gear},castNote:{...context,rod:slot,spot:S.spot,hook:S.hook,bait:S.bait,outlook:schedule.note,preview},gentle:schedule.gentle,floatRestLeft:0,floatRest:null,biteChoices:schedule.choices,waitLeft:pattern?.firstDelay??schedule.seconds,waitElapsed:0,timer:castDuration,fish:null,hold:false,castMode:S.mode,tension:0,distance:context.distance,lineOut:context.distance,castLength:context.distance,fishForce:0,load:0,outSpeed:0,reelSpeed:0,lift:false,mechanical:0,energy:1,over:0,slack:0,surge:5+seed*3,surgeTime:0,castRipple:0};beginPlaytestCast(context,preview);save();sync();sound(350,.1);}
 // Solve in the plane spanned by the grip axis and the line anchor, in metres.
 function solveRod(length, rootEI, axial, lateral, tension, action='medium', hanging=false, warm=null){
  const count=18,ds=length/count,angles=new Float64Array(count);
@@ -564,7 +623,8 @@ function pressAction(source){
  }
  return true;
 }
-function releaseAction(source=actionSource){
+function releaseAction(source){
+ if(source===undefined){source=actionSource;G.keySteer=0;}
  if(source!==actionSource)return;
  if(waterPointer===source)waterPointer=null;
  actionSource=null;floatStrikeInput=null;G.hold=false;G.steer=0;
@@ -593,17 +653,22 @@ function advanceFloatAttempt(dt,advanceSignal){
  if(remaining>0&&waitingOnFloat())advanceSignal(remaining);
  return remaining;
 }
-function strike(){if(G.state==='bite'){const floatOffset=S.mode==='float'?floatPose(G,0).offset:0;G.state='fight';G.hookLossAt=loseHookAt();G.flexLoad=0;G.inwardTime=0;G.energy=1;G.burstReserve=1;G.runPressure=0;G.load=0;G.mechanical=0;G.lift=false;G.wake=[];G.wakeClock=0;G.handGive=0;G.position=0;G.walkTarget=0;G.looseLine=0;G.looseAge=0;G.swimHeading=0;G.turnSign=1;G.raisedLine=0;G.nextTurn=2.6+fightRandom()*1.2;G.headingSeed=fightRandom()*Math.PI*2;G.lineOut=G.distance;G.side=floatOffset/(Math.max(1,W)*.2);G.steer=0;G.steerPose=0;G.liftPose=0;G.strikeLiftLeft=S.mode==='float'?handStrikeLiftTime:0;G.rub=0;G.liftTime=0;G.slack=0;G.over=0;G.castLength=G.castLength||G.distance;G.surge=5;G.surgeTime=0;G.hold=false;G.timer=0;reportCastStatus('fight');if(reviewMode){reviewEvent('take_rod',reviewRodNames[slot]);G.surge=2;G.nextTurn=6;}fightStep(.02,true);log('中鱼！留意竿梢和鱼线方向。');sound(470,.1);}else if(G.gentle&&['wait','nibble'].includes(G.state))toast('再等一下，看到明确鱼讯再提竿。');else if(G.state==='wait'||G.state==='nibble')idle('提竿过早，鱼受惊游走了。','early_strike');}
+function resetFightControl(){
+ Object.assign(G,{farthest:0,returning:false,leading:0,bankPhase:'',bankSide:0,keySteer:0,alignedPose:0,setSide:0,counter:0,crossSpeed:0,brace:0,pumping:false,lowering:false,pumpSpent:false,restTime:0,resting:false,turnLoad:0});
+}
+function strike(){if(G.state==='bite'){const floatOffset=S.mode==='float'?floatPose(G,0).offset:0;G.state='fight';G.hookLossAt=loseHookAt();
+ resetFightControl();
+ G.flexLoad=0;G.inwardTime=0;G.energy=G.practice?.energy??1;G.burstReserve=1;G.runPressure=0;G.load=0;G.mechanical=0;G.lift=false;G.wake=[];G.wakeClock=0;G.handGive=0;G.position=0;G.walkTarget=0;G.looseLine=0;G.looseAge=0;G.swimHeading=0;G.turnSign=1;G.raisedLine=0;G.nextTurn=2.6+fightRandom()*1.2;G.headingSeed=fightRandom()*Math.PI*2;G.lineOut=G.distance;G.side=floatOffset/(Math.max(1,W)*.2);G.steer=0;G.steerPose=0;G.liftPose=0;G.strikeLiftLeft=S.mode==='float'?handStrikeLiftTime:0;G.rub=0;G.liftTime=0;G.slack=0;G.over=0;G.castLength=G.castLength||G.distance;G.surge=5;G.surgeTime=0;G.hold=false;G.timer=0;reportCastStatus('fight');if(reviewMode){reviewEvent('take_rod',reviewRodNames[slot]);G.surge=2;G.nextTurn=6;}fightStep(.02,true);log('中鱼！留意竿梢和鱼线方向。');sound(470,.1);}else if(G.gentle&&['wait','nibble'].includes(G.state))toast('再等一下，看到明确鱼讯再提竿。');else if(G.state==='wait'||G.state==='nibble')idle('提竿过早，鱼受惊游走了。','early_strike');}
 function act(){
  if(!started||modalType||waitingOnFloat())return;
  if(G.onRack){setOnRack(false);if(G.state!=='bite'&&G.state!=='fight')return;}
  if(reviewMode&&!['bite','fight'].includes(G.state))return;
  if(G.state==='idle')cast();
- else if(S.mode==='bottom'&&['wait','nibble'].includes(G.state))idle('已收回底竿，可以重新选点。');
+ else if(S.mode==='bottom'&&['wait','nibble'].includes(G.state))idle(G.state==='nibble'?'刚才只是点动，已提前收回底竿。':'已收回底竿，可以重新选点。');
  else if(['bite','wait','nibble'].includes(G.state))strike();
  if(G.state==='retrieve'||G.state==='fight')G.hold=true;
 }
-function land(){if(G.practice&&endPractice('练习鱼已到岸。'))return;duck=3;waterSound('splash');const c=G.fish;if(!c||S.pending)return;S.pending=c;const b=S.book[c.species]||{count:0,best:0};b.count++;
+function land(){if(G.practice&&endPractice('练习鱼已到岸。',true))return;duck=3;waterSound('splash');const c=G.fish;if(!c||S.pending)return;S.pending=c;const b=S.book[c.species]||{count:0,best:0};b.count++;
  if(!reviewMode&&Number.isInteger(c.water)){
   b.waters??=[];if(!b.waters.includes(c.water))b.waters.push(c.water);
   b.bestByWater??={};b.bestByWater[c.water]=Math.max(b.bestByWater[c.water]??0,c.weight);
@@ -618,13 +683,77 @@ function finishCast(){
   const splash=$('castSplash');splash.volume=.58;splash.currentTime=0;splash.play?.().catch(()=>{});
  }
 }
-function update(dt){if(!started||modalType||document.hidden)return;if(!G.practice)S.time+=dt*1.8;G.castRipple=Math.max(0,(G.castRipple||0)-dt);if(G.state==='casting'){G.timer-=dt;if(G.timer<=0){G.timer=1;finishCast();}}
+function update(dt){if(!started||modalType||document.hidden)return;if(!G.practice&&!clockFrozen)S.time+=dt*1.8;G.castRipple=Math.max(0,(G.castRipple||0)-dt);if(G.state==='casting'){G.timer-=dt;if(G.timer<=0){G.timer=1;finishCast();}}
 else if(['wait','nibble','bite'].includes(G.state))advanceFishSignal(dt);
 else if(G.state==='retrieve'){if(Number.isFinite(G.waitElapsed))G.waitElapsed+=dt;if(G.hold){G.distance-=dt*(1.4+S.speed*.9);G.lineOut=G.distance;}const rate=G.hold?biteRate()*(G.lift?1.2:1):0;if(Math.random()<1-Math.exp(-rate*dt))bite();if(G.distance<=0)idle('拟饵收回，换个位置再试一次。');}
 
 else if(G.state==='fight')fightStep(dt);
 renderHUD();}
-function renderHUD(){rigHUD();$('recallFloat').hidden=!started||reviewMode||!waitingOnFloat();if(G.state==='idle'&&Number($('fit').dataset.hour)!==Math.floor(S.time/60))syncLandingHint();const text={idle:['READY TO CAST','点击水面选择落点，准备好就抛竿。','抛竿'],casting:['CASTING','钓组正在落向水面……','抛投中'],wait:['WAITING',S.mode==='bottom'?'钩饵已沉底，等待铃声。':'留意浮漂。错过鱼口后可以继续等。',S.mode==='float'?'按住提竿':'提前收回'],nibble:['WATCH CLOSELY',S.mode==='bottom'?'竿梢轻轻颤动……':'浮漂轻颤，鱼正在试探……',S.mode==='float'?'按住提竿':'提前收回'],retrieve:['LURE RETRIEVAL','按住收饵，让拟饵在水中游动。','按住收饵'],bite:['FISH ON THE BAIT!',S.mode==='bottom'?'铃响，中鱼了。随时拿竿收线。':S.mode==='float'?'真实鱼讯！按住 0.2 秒刺鱼。':'真实鱼讯！现在刺鱼！',S.mode==='bottom'?'拿竿收线':S.mode==='float'?'按住刺鱼':'立即刺鱼'],fight:['FIGHTING',G.strikeLiftLeft>0?'已中鱼，提竿后继续按住把鱼带回。':G.looseLine>.001?(S.mode==='bottom'?'线松了，按住收线。持续松线会脱钩。':'线松了，先收回余线。'):G.surgeTime>0?(S.mode==='float'?'鱼在冲，前移放竿。':'鱼在冲，稳住竿，看线杯是否出线。'):G.surge<.9?'水面翻涌，鱼即将冲刺！':'按住水面收线或提拉，向鱼的左侧或右侧拖动压竿。',S.mode==='float'?'按住提拉':'按住收线'],result:['A CATCH TO REMEMBER','渔获已上岸。','结算']}[G.state];$('phase').textContent=text[0];$('message').textContent=text[1];$('action').textContent=floatStrikePending()?'提竿中…':text[2];$('action').disabled=G.state==='casting'||G.state==='result';$('loadLabel').textContent=G.state==='fight'?weakestPart(rig(),S.mode==='float').name+'负载':'钓组负载';$('tensionBar').style.width=Math.min(100,G.tension*100)+'%';$('tensionBar').style.background=G.tension>=.8?'#ed5b53':G.tension>=.5?'#f4c34e':'#60c879';$('tensionValue').textContent=(G.state==='fight'?displayNumber(G.load||0)+' kgf · ':'')+Math.round(G.tension*100)+'%';$('progressBar').style.width=(['fight','retrieve'].includes(G.state)?clamp(((G.castLength||35)-G.distance)/(G.castLength||35)*100,0,100):0)+'%';$('progressValue').textContent=['fight','retrieve'].includes(G.state)?Math.max(0,G.distance).toFixed(1)+' m'+(G.state==='fight'&&S.mode!=='float'?' · '+reelMotion(G,S.locked):''):'—';$('progressLabel').textContent=G.state==='retrieve'?'拟饵距离':'到岸距离';let m=Math.floor(S.time)%1440;$('clock').textContent=String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');$('weather').textContent=(m<360||m>1140?'月色 · ':m<540?'晨雾 · ':'晴间多云 · ')+(S.water===2?'8':'18')+'°C';}
+// Read the same cues for the HUD and deterministic input replays.
+function bigFishCue(){
+ if(!heavyFactor()||G.onRack)return null;
+ const dir=Math.abs(G.crossSpeed)>.22?Math.sign(G.crossSpeed):0;
+ const press=dir>0?'A 向左压':dir<0?'D 向右压':'稳住竿';
+ const moving=dir>0?'向右游 →':dir<0?'← 向左游':'直游';
+ let phase='swim',label=moving,hint=press+' · 保持收线';
+ if(G.resting||G.looseLine>.02){
+  phase='loose';label=G.resting?'体力恢复':'余线';
+  hint=G.looseLine>.02?'鱼线松了，先收紧':'压力太低，检查泄力';
+ }else if(G.surgeTime>0){
+  phase='run';label=G.bankPhase==='burst'?'近岸外冲':'外冲';hint=G.brace>.3?'侧压奏效 · 保持低竿':'放低竿，留出泄力';
+ }else if(windingUp()){
+  phase='warning';
+  label=G.setSide?'蓄力 · 已压住':(G.bankPhase==='turn'?'近岸 ':'蓄力 ')+moving;
+  hint=S.locked?'即将外冲 · L 解锁':G.setSide?'保持当前侧压 · 放低竿':'即将外冲 · '+press+'，放低竿';
+ }else if(G.pumping){
+  phase='pump';label='提放竿';
+  hint=!G.lift?'放竿收线中':G.liftTime<.45?'提竿中 · 继续收线':'松开 Shift，收回余线';
+ }else if(settling()&&!G.pumpSpent&&G.load>G.fish.weight*.45&&G.raisedLine<.01&&!G.lift){
+  phase='opening';label='冲后收力';hint='Shift 提半秒 · 松开时收线';
+ }else if(G.lift){
+  hint='放低竿，等鱼冲完再提';
+ }else if(G.bankPhase==='spent'&&G.returning&&G.distance<=15){
+  phase='land';label='近岸';hint='保持绷线，稳稳收回';
+ }else if(G.returning){
+  label=G.leading>.3?'领鱼 '+moving:moving;
+  hint=G.leading>.3?'顺势领回 · 保持收线':'回鱼 · '+press;
+ }else if(G.turnLoad>.32&&dir*G.steerPose<0){
+  hint='侧压生效 · 保持收线';
+ }
+ if(G.avoid&&G.rub>.1)hint='磨线！'+(G.avoid<0?'A 向左压':'D 向右压');
+ return {phase,label,hint,dir};
+}
+let waterOnly=false;
+function toggleFightHints(){
+ if(reviewMode||modalType||!bigFishCue())return;
+ waterOnly=!waterOnly;
+ $('cueMode').textContent=waterOnly?'水面 H':'引导 H';
+ $('cueMode').setAttribute('aria-pressed',String(waterOnly));
+ renderHUD();$('action').focus({preventScroll:true});
+}
+$('cueMode').onclick=toggleFightHints;
+document.addEventListener('keydown',e=>{
+ if(e.code==='KeyH'&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&
+   !['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName))toggleFightHints();
+});
+function showFightCue(text){
+ const cue=bigFishCue(),panel=$('fightCue');
+ panel.hidden=!cue;
+ if(!cue)return;
+ const safety=cue.phase==='loose'||G.rub>.1||S.locked&&cue.phase==='warning';
+ text[1]=waterOnly&&!safety?'':cue.hint;
+ panel.dataset.phase=waterOnly?'water':cue.phase;
+ $('fishMove').textContent=waterOnly?'':cue.label;
+ $('fishEnergy').textContent='鱼体力 '+Math.round(G.energy*100)+'%';
+ $('energyFill').style.width=G.energy*100+'%';
+}
+function distanceProgress(){
+ if(!['fight','retrieve'].includes(G.state))return 0;
+ // For a run beyond the original cast, start recovering from the farthest point.
+ const span=Math.max(G.castLength||35,heavyFactor()?G.farthest||0:0);
+ return clamp(100*(span-G.distance)/span,0,100);
+}
+function renderHUD(){rigHUD();$('recallFloat').hidden=!started||reviewMode||!waitingOnFloat();if(G.state==='idle'&&Number($('fit').dataset.hour)!==Math.floor(S.time/60))syncLandingHint();const text={idle:['READY TO CAST','点击水面选择落点，准备好就抛竿。','抛竿'],casting:['CASTING','钓组正在落向水面……','抛投中'],wait:['WAITING',S.mode==='bottom'?(G.probeIndex?'竿梢回稳了，等持续铃声再接竿。':'钩饵已沉底，等待铃声。'):'留意浮漂。错过鱼口后可以继续等。',S.mode==='float'?'按住提竿':'提前收回'],nibble:['WATCH CLOSELY',S.mode==='bottom'?'竿梢点动，先别收竿……':'浮漂轻颤，鱼正在试探……',S.mode==='float'?'按住提竿':'提前收回'],retrieve:['LURE RETRIEVAL','按住收饵，让拟饵在水中游动。','按住收饵'],bite:['FISH ON THE BAIT!',S.mode==='bottom'?'铃响，中鱼了。随时拿竿收线。':S.mode==='float'?'真实鱼讯！按住 0.2 秒刺鱼。':'真实鱼讯！现在刺鱼！',S.mode==='bottom'?'拿竿收线':S.mode==='float'?'按住刺鱼':'立即刺鱼'],fight:['FIGHTING',G.strikeLiftLeft>0?'已中鱼，提竿后继续按住把鱼带回。':G.looseLine>.001?(S.mode==='bottom'?'线松了，按住收线。持续松线会脱钩。':'线松了，先收回余线。'):G.surgeTime>0?(S.mode==='float'?'鱼在冲，前移放竿。':'鱼在冲，稳住竿，看线杯是否出线。'):G.surge<.9?'水面翻涌，鱼即将冲刺！':'按住水面收线或提拉，向鱼的左侧或右侧拖动压竿。',S.mode==='float'?'按住提拉':'按住收线'],result:['A CATCH TO REMEMBER','渔获已上岸。','结算']}[G.state];showFightCue(text);$('phase').textContent=text[0];$('message').textContent=text[1];$('action').textContent=floatStrikePending()?'提竿中…':text[2];$('action').disabled=G.state==='casting'||G.state==='result';$('loadLabel').textContent=G.state==='fight'?weakestPart(rig(),S.mode==='float').name+'负载':'钓组负载';$('tensionBar').style.width=Math.min(100,G.tension*100)+'%';$('tensionBar').style.background=G.tension>=.8?'#ed5b53':G.tension>=.5?'#f4c34e':'#60c879';$('tensionValue').textContent=(G.state==='fight'?displayNumber(G.load||0)+' kgf · ':'')+Math.round(G.tension*100)+'%';$('progressBar').style.width=distanceProgress()+'%';$('progressValue').textContent=['fight','retrieve'].includes(G.state)?Math.max(0,G.distance).toFixed(1)+' m'+(G.state==='fight'&&S.mode!=='float'?' · '+reelMotion(G,S.locked):''):'—';$('progressLabel').textContent=G.state==='retrieve'?'拟饵距离':'到岸距离';let m=Math.floor(S.time)%1440;$('clock').textContent=String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');$('weather').textContent=(m<360||m>1140?'月色 · ':m<540?'晨雾 · ':'晴间多云 · ')+(S.water===2?'8':'18')+'°C';}
 let audio;
 function enableEffects(){
  try{
@@ -638,10 +767,87 @@ function sound(freq,dur){
 }
 function fishSVG(f){const i=FISH.indexOf(f);return '<div role="img" aria-label="'+f.name+'" class="specimen" style="background-position:'+(i%3)*50+'% '+Math.floor(i/3)*100/3+'%"></div>';}
 function openModal(type,title,html){releaseAction();G.lift=false;modalType=type;$('modalTitle').textContent=title;$('content').innerHTML=html;$('modal').hidden=false;$('close').hidden=type==='result';const focus=type==='result'?($('content').querySelector?.('[data-settle="keep"]:enabled')??$('content').querySelector?.('[data-settle="sell"]:enabled')):$('close');focus?.focus();}
-function closeModal(){if(!modalType||(S.pending&&G.state==='result'))return;modalType='';$('modal').hidden=true;releaseAction();renderHUD();$('action').focus();}
-function showResult(record=S.pending?.record===true){const c=S.pending,f=FISH.find(f=>f.id===c.species),g=grade(f,c.weight);const [weight,unit]=displayFishWeight(c.weight).split(' ');openModal('result','渔获记录','<div class="result '+g+'"><div class="fish-art">'+fishSVG(f)+'</div><div class="english">'+catchBadge(g)+(record?' · 新个人重量纪录':'')+'</div><h3>'+f.name+'</h3><span class="note">'+f.latin+' · '+WATERS[c.water].name+'</span>'+catchNote(c)+'<div class="result-stats"><div><strong>'+weight+'</strong><label>'+(unit==='g'?'克':'千克')+'</label></div><div><strong>₽ '+c.value+'</strong><label>出售价值</label></div></div>'+targetCatchNote(c)+(qualifiesForOrder(c)?'<p>符合基地欧鳊收购规格，收入鱼护可交单。</p>':caughtSoFar()===1?'<p>收入鱼护后，可以带回基地出售并查看鱼市收购单。</p>':'')+'<div class="result-actions"><button data-settle="sell">就地出售</button><button class="primary" data-settle="keep" '+(S.keep.length>=12?'disabled':'')+'>收入鱼护</button><button data-settle="release">放流 +15 XP</button></div></div>');}
+function closeModal(){if(bellDrill)return finishBellDrill();if(!modalType||(S.pending&&G.state==='result'))return;modalType='';$('modal').hidden=true;releaseAction();renderHUD();$('action').focus();}
+function showResult(record=S.pending?.record===true){const c=S.pending,f=FISH.find(f=>f.id===c.species),g=grade(f,c.weight);const [weight,unit]=displayFishWeight(c.weight).split(' ');openModal('result','渔获记录','<div class="result '+g+'"><div class="fish-art">'+fishSVG(f)+'</div><div class="english">'+catchBadge(g)+(record?' · 新个人重量纪录':'')+'</div><h3>'+f.name+'</h3><span class="note">'+f.latin+' · '+WATERS[c.water].name+'</span>'+catchNote(c)+'<div class="result-stats"><div><strong>'+weight+'</strong><label>'+(unit==='g'?'克':'千克')+'</label></div><div><strong>₽ '+c.value+'</strong><label>出售价值</label></div></div>'+targetCatchNote(c)+(bigFishGoals.some(g=>g.species===c.species&&c.weight>=g.kg&&canClaimBigFish(g))?'<p class="price">大鱼挑战达成，结算后可去基地领奖。</p>':'')+(qualifiesForOrder(c)?'<p>符合基地欧鳊收购规格，收入鱼护可交单。</p>':caughtSoFar()===1?'<p>收入鱼护后，可以带回基地出售并查看鱼市收购单。</p>':'')+'<div class="result-actions"><button data-settle="sell">就地出售</button><button class="primary" data-settle="keep" '+(S.keep.length>=12?'disabled':'')+'>收入鱼护</button><button data-settle="release">放流 +15 XP</button></div></div>');}
+let clockFrozen=false;
+function clockText(minutes){
+ const m=Math.floor(minutes)%1440;
+ return [Math.floor(m/60),m%60].map(v=>String(v).padStart(2,'0')).join(':');
+}
+function setClockFrozen(value){
+ clockFrozen=value;
+ $('gmTag').textContent=value?'锁时':'GM';
+ $('gmClock').setAttribute('aria-pressed',String(value));
+}
+function gmPanel(){
+ if(!started||reviewMode||G.practice||S.pending||modalType)return;
+ const times=[[6,'茴鱼晨口'],[12,'正午'],[18,'梭鲈黄昏'],[20,'六须鲶'],[21,'江鳕'],[0,'午夜']];
+ openModal('gm','GM · 游戏时间',
+  '<p class="note">当前 '+clockText(S.time)+' · '+WATERS[S.water].name+'。调整后立即保存，已抛的竿保留原鱼情和等口进度。</p>'+
+  '<div class="gm-times">'+times.map(([hour,label])=>'<button data-gm-minute="'+hour*60+'"><b>'+clockText(hour*60)+'</b><small>'+label+'</small></button>').join('')+'</div>'+
+  '<div class="gm-set"><label for="gmTime">指定时刻</label><input id="gmTime" type="time" required value="'+clockText(S.time)+'"><button class="primary" data-gm-apply>应用时间</button></div>'+
+  '<div class="tabs">'+[-60,-15,15,60,180].map(n=>'<button data-gm-shift="'+n+'">'+(n>0?'+':'')+(Math.abs(n)<60?n+' 分钟':n/60+' 小时')+'</button>').join('')+'</div>'+
+  '<button data-gm-freeze>'+(clockFrozen?'恢复时间流动':'锁定当前时刻')+'</button><p class="note">锁时后照常等口、遛鱼，仍可手动调时。刷新后自动恢复时间流动。</p>');
+}
+function gmAction(d){
+ if(modalType!=='gm'||reviewMode||G.practice||S.pending)return;
+ const day=Math.floor(S.time/1440)*1440;
+ let next=S.time;
+ if('gmFreeze'in d)setClockFrozen(!clockFrozen);
+ else if('gmShift'in d){
+  const delta=Number(d.gmShift);
+  if(![-60,-15,15,60,180].includes(delta))return;
+  next=Math.floor(S.time)+delta;
+  if(next<0)next+=1440;
+ }else{
+  let minute=Number(d.gmMinute);
+  if('gmApply'in d){
+   const value=$('gmTime').value;
+   if(!/^([01]\d|2[0-3]):[0-5]\d$/.test(value)){toast('请输入有效的小时和分钟。');return;}
+   minute=Number(value.slice(0,2))*60+Number(value.slice(3));
+  }
+  if(!Number.isInteger(minute)||minute<0||minute>=1440)return;
+  next=day+minute;
+ }
+ S.time=next;sync();save();closeModal();
+ toast('游戏时间 '+clockText(S.time)+(clockFrozen?' · 已锁时':' · 时间流动中'));
+}
+$('gmClock').onclick=gmPanel;
+document.addEventListener('keydown',e=>{
+ if(e.code!=='KeyG'||e.repeat||e.altKey||e.ctrlKey||e.metaKey||['INPUT','SELECT','TEXTAREA'].includes(document.activeElement?.tagName))return;
+ if(modalType==='gm')closeModal();else gmPanel();
+});
+function canClaimBigFish(goal){
+ return !S.bigRewards.includes(goal.id)&&(S.book[goal.species]?.best??0)>=goal.kg;
+}
+function bigFishButton(){
+ const count=bigFishGoals.filter(canClaimBigFish).length;
+ return '<button data-menu="big"'+(count?' class="primary"':'')+'>大鱼挑战'+(count?' · 可领 '+count+' 项':'')+'</button>';
+}
+function bigFishPanel(){
+ if(reviewMode||G.practice||S.pending)return;
+ const rows=bigFishGoals.map(goal=>{
+  const fish=FISH.find(f=>f.id===goal.species),best=S.book[goal.species]?.best??0;
+  const paid=S.bigRewards.includes(goal.id),ready=canClaimBigFish(goal);
+  const label=paid?'已领取':ready?'领取 ₽'+goal.reward:'奖励 ₽'+goal.reward;
+  return '<div class="big-row"><div><strong>'+fish.name+' · '+goal.kg+' kg</strong>　<span class="note">'+
+   (best?'最佳 '+(best<1?Math.round(best*1000)+' g':Number(best.toFixed(3))+' kg'):'待首获')+'</span><div class="meter"><i style="width:'+Math.min(100,100*best/goal.kg)+'%"></i></div>'+
+   '<small class="note">'+goal.hint+'</small></div>'+(ready?'<button class="primary" data-big-reward="'+goal.id+'">'+label+'</button>':
+   '<span class="price">'+label+'</span>')+'</div>';
+ }).join('');
+ openModal('big','大鱼挑战 · 已领 '+S.bigRewards.length+' / '+bigFishGoals.length,
+  '<p class="note">按各水域个人最大上岸重量计算，放流也算。每项可领一次。　余额 ₽'+Math.floor(S.money)+'</p>'+
+  rows+'<div class="tabs"><button data-menu="book">鱼类图鉴</button><button data-menu="shop">钓具与鱼饵</button></div>');
+}
+function claimBigFish(id){
+ if(modalType!=='big'||reviewMode||G.practice||S.pending)return;
+ const goal=bigFishGoals.find(g=>g.id===id);
+ if(!goal||!canClaimBigFish(goal))return;
+ S.bigRewards.push(id);S.money+=goal.reward;save();sync();bigFishPanel();toast('挑战奖励到账 · ₽'+goal.reward);
+}
 function menu(type){
  if(S.pending){showResult();return;}
+ if(type==='big')bigFishPanel();
  if(type==='base')base();
  if(type==='shop')shop();
  if(type==='travel')travel();
@@ -714,7 +920,7 @@ function base(){
   (order?'已为订单留出一条欧鳊。':'渔获按鱼价收购。')+'</p><button data-market="sell" '+(!stock.length?'disabled':'')+'>出售 '+stock.length+' 条 · ₽'+value+'</button></section></div>'+
   '<h3>下一趟出钓</h3><p class="note">关闭即可回到原钓点。换钓点时会收回各竿。</p>'+(next?'<p>'+next+'</p>':'')+shortcut+'<div class="tabs">'+stands+'</div>'+
   (fish&&!shortcut?'<p class="note">图鉴目标 · '+fish.name+' <button data-menu="book">查看目标</button></p>':'')+
-  '<div class="tabs"><button data-menu="shop">钓具与鱼饵</button><button data-menu="travel">水域旅行</button><button data-menu="keep">查看鱼护</button></div>');
+  '<div class="tabs"><button data-menu="shop">钓具与鱼饵</button><button data-menu="travel">水域旅行</button><button data-menu="keep">查看鱼护</button>'+bigFishButton()+'</div>');
 }
 function market(action){
  if(modalType!=='base')return;
@@ -764,7 +970,14 @@ function applyOuting(trip){
  const ready=hookNumbers[hook]+' 号钩'+(mode==='bottom'?'底竿':'手竿')+(bait==='worm'?'':'、'+BAITS[bait][0]);
  idle('抵达'+WATERS[water].spots[spot]+'，'+ready+'已就绪。','recalled');closeModal();save();
 }
-function shop(){let html='<div class="tabs"><button data-menu="base">回基地柜台</button></div><p class="note">余额 ₽ '+S.money.toFixed(0)+' · 装备升级在下一次抛竿生效。拟饵可重复使用，蚯蚓免费，其他普通饵每竿消耗一份。</p><div class="tabs"><button data-shop-tab="gear" class="'+(shopTab==='gear'?'active':'')+'">钓具升级</button><button data-shop-tab="bait" class="'+(shopTab==='bait'?'active':'')+'">饵料补给</button></div><div class="cards">';if(shopTab==='gear')for(const [key,list]of Object.entries(GEAR)){const n=S.gear[key],next=list[n+1];html+='<div class="tile"><span class="english">'+{rod:'ROD',reel:'REEL',line:'LINE'}[key]+'</span><h3>'+list[n][0]+'</h3><p>'+{rod:'提高竿体承载，重载时有更多余量。',reel:'更顺滑的卷线器提高收线速度。',line:'鱼线承载决定大鱼带来的负载压力。'}[key]+'</p>'+(next?'<p>下一档：'+next[0]+'</p><p>'+gearUpgradeStats(key,n+1)+'</p><button data-buy-gear="'+key+'" '+(S.money<next[1]?'disabled':'')+'>升级 · ₽ '+next[1]+'</button>':'<p class="price">已达最高档</p>')+'</div>';}else for(const k of ['bread','corn','larva'])html+='<div class="tile"><h3>'+BAITS[k][0]+'</h3><p>持有 '+S.baitStock[k]+' 份 · 每包 20 份</p><button data-buy-bait="'+k+'" '+(S.money<BAITS[k][1]*20?'disabled':'')+'>购买 · ₽ '+BAITS[k][1]*20+'</button></div>';html+='</div><p class="note">免费救济：当现金低于 ₽ 10 且普通饵料全部耗尽时，可领取 15 份蚯蚓；返回白桦湖免费。</p><button data-rescue>领取应急鱼饵</button>';openModal('shop','湖畔商店',html);}
+function tackleSummary(){
+ const r=rig(S.gear),weak=weakestPart(r,false);
+ const safe=recommendedDrag(r);
+ return '<div class="gear-brief"><strong>底钓装备</strong>　竿 '+displayNumber(r.rod)+' / 线 '+r.line+' / 轮机构 '+r.mechanism+' kgf'+
+  '<p class="note">最大泄力 '+r.dragMax+' kgf · 线杯 '+r.capacity+' m · 当前最弱部件为'+weak.name+'。'+
+  (safe<100?'建议泄力不高于 '+safe+'%，先补强'+weak.name+'。':'')+'锁轮会绕过泄力保护。</p></div>';
+}
+function shop(){let html='<div class="tabs"><button data-menu="base">回基地柜台</button>'+bigFishButton()+'</div><p class="note">余额 ₽ '+S.money.toFixed(0)+' · 装备升级在下一次抛竿生效。拟饵可重复使用，蚯蚓免费，其他普通饵每竿消耗一份。</p><div class="tabs"><button data-shop-tab="gear" class="'+(shopTab==='gear'?'active':'')+'">钓具升级</button><button data-shop-tab="bait" class="'+(shopTab==='bait'?'active':'')+'">饵料补给</button></div>'+(shopTab==='gear'?tackleSummary():'')+'<div class="cards">';if(shopTab==='gear')for(const [key,list]of Object.entries(GEAR)){const n=S.gear[key],next=list[n+1];html+='<div class="tile"><span class="english">'+{rod:'ROD',reel:'REEL',line:'LINE'}[key]+'</span><h3>'+list[n][0]+'</h3><p>'+{rod:'提高竿体承载，重载时有更多余量。',reel:'重型轮更能顶住大鱼外冲，深线杯可多放线。',line:'鱼线承载决定大鱼带来的负载压力。'}[key]+'</p>'+(next?'<p>下一档：'+next[0]+'</p><p>'+gearUpgradeStats(key,n+1)+'</p><button data-buy-gear="'+key+'" '+(S.money<next[1]?'disabled':'')+'>升级 · ₽ '+next[1]+'</button>':'<p class="price">已达最高档</p>')+'</div>';}else for(const k of ['bread','corn','larva'])html+='<div class="tile"><h3>'+BAITS[k][0]+'</h3><p>持有 '+S.baitStock[k]+' 份 · 每包 20 份</p><button data-buy-bait="'+k+'" '+(S.money<BAITS[k][1]*20?'disabled':'')+'>购买 · ₽ '+BAITS[k][1]*20+'</button></div>';html+='</div><p class="note">免费救济：当现金低于 ₽ 10 且普通饵料全部耗尽时，可领取 15 份蚯蚓；返回白桦湖免费。</p><button data-rescue>领取应急鱼饵</button>';openModal('shop','湖畔商店',html);}
 function openFishing(f){
  return f.modes.some(mode=>mode==='bottom'||mode==='float')&&f.baits.some(bait=>Object.hasOwn(S.baitStock,bait));
 }
@@ -915,13 +1128,13 @@ function book(){
    (b?b.count+' 条 · 纪录 '+displayFishWeight(b.best)+'<br>★ '+(b.stars||0)+' 奖杯 · ♛ '+(b.blues||0)+' 超级稀有':'等待你的第一条记录')+
    '</p>'+select+'</div>';
  });
- openModal('book','鱼类图鉴 · '+discovered+' / '+catalog.length,(reviewMode?'':fishTargetPanel()+northernCollectionPanel())+'<div class="cards">'+cards.join('')+'</div>');
+ openModal('book','鱼类图鉴 · '+discovered+' / '+catalog.length,(reviewMode?'':fishTargetPanel()+northernCollectionPanel()+'<div class="tabs">'+bigFishButton()+'</div>')+'<div class="cards">'+cards.join('')+'</div>');
 }
-function guide(){openModal('guide','白桦湖垂钓手册','<div class="tutorial"><p><strong>底钓</strong><br>分批抛出一至三支竿，数字键 1–3 换竿。铃响后可随时回来拿竿。按住主按钮或空格可接竿并收线。已打开的游戏切至后台，底竿仍能等口。听到棘轮声说明泄力正在滑出，注意到岸距离可能仍在缩短。鱼收力时可按 L 短暂锁轮多收一些线，强冲前及时解锁。也可以按住 Shift 提竿，再放低竿尖并收走余线。遛鱼时连续松线 6 秒会脱钩。</p><p><strong>摆头</strong><br>鱼转身朝岸游时，线松、竿梢弹起。赶紧收走余线，重新绷紧后才会把鱼拉近。余线留得太久可能脱钩。</p><p><strong>手竿</strong><br>每条鱼可能试探 1–3 次。漂尖持续下沉、顶起或横走时，按住主按钮、水面或空格 0.2 秒刺鱼。出手太早或太晚时会收回空竿。放过一口可以继续等，想主动收回时点「收竿」。鱼冲时点「前移放竿」或按 W，可往前走两步；鱼收力时按住「后退回拔」或 S，再按住主按钮带回。手竿鱼口更密。点击水面侧压避开草障。</p><p><strong>第一批渔获</strong><br>前三条鱼更快有口。手竿真口出现后，仍要及时按住刺鱼。蚯蚓免费。先用 16 号钩练小鱼，卖鱼升级卷线器后可换 10 号钩，去松林河桥墩旁用红虫找大河鲈。鱼到岸后可以出售、收入鱼护或放流。</p><p><strong>纪录与收藏</strong><br>鱼种和重量决定评级。未达标按半价收，◆ 达标后按重量计价，奖杯和超级稀有奖杯按同重基础价的 2 倍和 4 倍计价。大钩倾向较大的鱼，钩和鱼的体型不合时更容易脱钩。鱼护、图鉴和进度保存在本浏览器。每竿的落点、等口和结果也会自动本地记录，最近 120 竿可单独导出。</p><div class="tabs"><button data-playtest-export>导出试玩记录</button><button data-export>导出存档</button><button data-import>导入 JSON</button><button data-reset>重新开始</button></div></div>');}
+function guide(){openModal('guide','白桦湖垂钓手册','<div class="tutorial"><p><strong>底钓</strong><br>分批抛出一至三支竿，数字键 1–3 换竿。轻点可能停下，也可能隔几秒再试。持续响铃才是中鱼，偶尔也会直接吃牢。按住主按钮或空格可接竿并收线。已打开的游戏切至后台，底竿仍能等口。点右上角时间或按 G 可调时和锁时，调时后从下一抛更新鱼情。听到棘轮声说明泄力正在滑出，注意到岸距离可能仍在缩短。鱼收力时可按 L 短暂锁轮多收一些线，强冲前及时解锁。也可以按住 Shift 提竿，再放低竿尖并收走余线。遛鱼时连续松线 6 秒会脱钩。</p><p><strong>摆头</strong><br>鱼转身朝岸游时，线松、竿梢弹起。赶紧收走余线，重新绷紧后才会把鱼拉近。余线留得太久可能脱钩。</p><p><strong>手竿</strong><br>每条鱼可能试探 1–3 次。漂尖持续下沉、顶起或横走时，按住主按钮、水面或空格 0.2 秒刺鱼。出手太早或太晚时会收回空竿。放过一口可以继续等，想主动收回时点「收竿」。鱼冲时点「前移放竿」或按 W，可往前走两步；鱼收力时按住「后退回拔」或 S，再按住主按钮带回。手竿鱼口更密。点击水面侧压避开草障。</p><p><strong>第一批渔获</strong><br>前三条鱼更快有口。手竿真口出现后，仍要及时按住刺鱼。蚯蚓免费。先用 16 号钩练小鱼，卖鱼升级卷线器后可换 10 号钩，去松林河桥墩旁用红虫找大河鲈。鱼到岸后可以出售、收入鱼护或放流。</p><p><strong>纪录与收藏</strong><br>鱼种和重量决定评级。未达标按半价收，◆ 达标后按重量计价，奖杯和超级稀有奖杯按同重基础价的 2 倍和 4 倍计价。大钩倾向较大的鱼，钩和鱼的体型不合时更容易脱钩。鱼护、图鉴和进度保存在本浏览器。每竿的落点、等口和结果也会自动本地记录，最近 120 竿可单独导出。</p><div class="tabs"><button data-playtest-export>导出试玩记录</button><button data-export>导出存档</button><button data-import>导入 JSON</button><button data-reset>重新开始</button></div></div>');}
 function gearUpgradeStats(key,tier){
  const current=rig(S.gear),next=rig({...S.gear,[key]:tier});
  const change=(label,field)=>label+' '+displayNumber(current[field])+' → '+displayNumber(next[field])+' kgf';
- if(key==='reel')return change('最大泄力','dragMax')+'<br>'+change('轮机构承载','mechanism');
+ if(key==='reel')return change('最大泄力','dragMax')+'<br>'+change('轮机构承载','mechanism')+'<br>线杯 '+current.capacity+' → '+next.capacity+' m';
  return key==='rod'?change('竿体承载','rod'):change('鱼线承载','line');
 }
 function buyGear(k){if(!GEAR[k])return;const next=GEAR[k][S.gear[k]+1];if(!next||S.money<next[1])return;S.money-=next[1];S.gear[k]++;save();sync();if(modalType==='base')base();else shop();toast('已购买 '+next[0]+'，下次抛竿生效。');}
@@ -936,6 +1149,15 @@ const canvas=$('scene'),ctx=canvas.getContext('2d');let W=1000,H=700,sceneTime=0
 function resize(){const r=canvas.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);W=r.width;H=r.height;canvas.width=W*d;canvas.height=H*d;ctx.setTransform(d,0,0,d,0,0);}new ResizeObserver(resize).observe(canvas);
 function rand(i){const n=Math.sin(i*127.1+S.water*78.3)*43758.5453;return n-Math.floor(n);}
 function gradient(y0,y1,colors){const g=ctx.createLinearGradient(0,y0,0,y1);colors.forEach((c,i)=>g.addColorStop(i/(colors.length-1),c));return g;}
+// Compress only the last part of an outward sweep. The simulation stays in metres.
+function waterEntryX(g){
+ const x=g.target.x;
+ if(g.state!=='fight')return x;
+ const raw=x+(g.side||0)*.2;
+ if(raw<.12)return .12-.09*Math.tanh((.12-raw)/.09);
+ if(raw>.88)return .88+.09*Math.tanh((raw-.88)/.09);
+ return raw;
+}
 function waterY(distance){return H*(.38+.45*Math.exp(-Math.max(0,distance)/19));}
 function aimOnWater(x,y){
  const hand=S.mode==='float';
@@ -951,10 +1173,14 @@ function aimOnWater(x,y){
  }
  aimAt(target,Math.round(clamp(power,15,100)));
 }
-function traceLine(tip,x,y,slackPixels){
- const sag=Math.min(slackPixels,Math.hypot(x-tip.x,y-tip.y)*.4);
+function slackSag(g){return 48*Math.sqrt(Math.min(1,Math.max(0,g.looseLine||0)));}
+function traceLine(tip,x,y,slackPixels,loose=false){
+ const span=Math.hypot(x-tip.x,y-tip.y);
+ const sag=Math.min(slackPixels,span*.4);
+ // A vertical chord hides a purely downward bow. Let the slack bow sideways too.
+ const bow=loose?sag*.55*Math.max(0,1-Math.abs(x-tip.x)/Math.max(1,span*.65)):0;
  ctx.beginPath();ctx.moveTo(tip.x,tip.y);
- if(sag>0)ctx.quadraticCurveTo((tip.x+x)/2,(tip.y+y)/2+sag,x,y);
+ if(sag>0)ctx.quadraticCurveTo((tip.x+x)/2+bow,(tip.y+y)/2+sag,x,y);
  else ctx.lineTo(x,y);
  ctx.stroke();
 }
@@ -986,6 +1212,40 @@ function drawCastRipple(x,y,remaining,distance){
   ctx.strokeStyle='rgba(239,246,221,'+(.75*(1-p))+')';
   ctx.beginPath();ctx.ellipse(x,y,radius,radius*.28,0,0,Math.PI*2);ctx.stroke();
  }
+}
+// Highlight a moving entry with a trailing wake. The narrow crown is the
+// leading edge; the open side trails the movement measured in fishHeading.
+function drawFightWater(x,y){
+ const cue=bigFishCue();
+ if(!cue)return;
+ const speed=Math.min(1,Math.abs(G.crossSpeed)/1.1),dir=cue.dir;
+ ctx.save();ctx.lineCap='round';
+ if(dir&&cue.phase!=='run'){
+  const length=14+28*speed;
+  ctx.lineWidth=1.8;ctx.strokeStyle=G.leading>.3?'#acf3d6':'#fff4ce';
+  ctx.shadowColor='#183833';ctx.shadowBlur=3;
+  for(const side of [-1,1]){
+   ctx.beginPath();ctx.moveTo(x+dir*4,y);
+   ctx.quadraticCurveTo(x-dir*5,y+side*6,x-length*dir,y+side*(5+speed*4));ctx.stroke();
+  }
+ }
+ if(cue.phase==='opening'){
+  ctx.shadowBlur=3;ctx.shadowColor='#123f39';
+  ctx.strokeStyle='#97ffdc';ctx.lineWidth=2;
+  for(const p of [0,.5]){
+   const phase=(G.timer*1.25+p)%1;
+   ctx.globalAlpha=1-phase*.88;ctx.beginPath();
+   ctx.ellipse(x,y,10+phase*34,4+phase*10,0,0,Math.PI*2);ctx.stroke();
+  }
+ }else if(cue.phase==='run'){
+  ctx.strokeStyle='#fff9de';ctx.lineWidth=2;
+  for(let i=0;i<4;i++){
+   const p=(G.timer*2.4+i*.25)%1;
+   ctx.globalAlpha=1-p;
+   ctx.beginPath();ctx.ellipse(x,y+p*12,5+25*p,4+6*p,0,0,Math.PI);ctx.stroke();
+  }
+ }
+ ctx.restore();
 }
 function paint(t){sceneTime=t;const night=(S.time%1440<330||S.time%1440>1170),horizon=H*.35;if(!shoreImage?.naturalWidth){ctx.fillStyle=gradient(0,H,[night?'#142936':'#8ba9ac',night?'#325461':'#d6d9bd',WATERS[S.water].color]);ctx.fillRect(0,0,W,H);const sunX=W*.73,sunY=H*.19;const glow=ctx.createRadialGradient(sunX,sunY,0,sunX,sunY,W*.3);glow.addColorStop(0,night?'#cbe4df30':'#fff4c480');glow.addColorStop(1,'#ffffff00');ctx.fillStyle=glow;ctx.fillRect(0,0,W,horizon);ctx.fillStyle=night?'#e6e8cf':'#f5edd1';ctx.beginPath();ctx.arc(sunX,sunY,night?11:20,0,7);ctx.fill();
 for(let layer=0;layer<3;layer++){ctx.fillStyle=['#6f8e8c','#537770','#304f48'][layer];ctx.beginPath();ctx.moveTo(0,horizon);for(let x=0;x<=W+12;x+=12){const y=horizon-20-layer*5-Math.sin(x/W*8+layer+S.water)*20-(S.water===2?Math.abs(Math.sin(x/W*10+layer))*85:0);ctx.lineTo(x,y);}ctx.lineTo(W,horizon+20);ctx.lineTo(0,horizon+20);ctx.fill();}
@@ -1022,10 +1282,10 @@ function floatMark(x,y,dip,distance){
 }
 const accents=['#ff8a4a','#ffe09a','#8edcf9'];
 for(let i=0;i<3;i++){
- const entry=parked[i];if(!entry||entry.game.state==='idle')continue;
+ const entry=(bellDrill?.rods??parked)[i];if(!entry||entry.game.state==='idle')continue;
  const g=entry.game,mode=entry.settings.mode,base=W*(.32+i*.12),wheeled=mode==='bottom';
  const pose=mode==='float'?floatPose(g,t):null,motion=castMotion(g);
- const fx=W*(g.target.x+(g.state==='fight'?(g.side||0)*.2:0))+(pose?.offset||0),fy=waterY(g.distance);
+ const fx=W*waterEntryX(g)+(pose?.offset||0),fy=waterY(g.distance);
  const aim=base-W*.01;
  const curve=rodCurve(base,H,aim+(fx-aim)*(motion?.sweep||0),H*((wheeled?.56:.34)+.7*(motion?.pitch||0)),fx,fy,g,mode);
  const {x:tip,y:top}=curve[18];
@@ -1042,13 +1302,14 @@ for(let i=0;i<3;i++){
  if(motion)drawCastTackle(curve[18],fx,fy,motion.flight,mode==='float');
  else{
   ctx.strokeStyle='#f1edce90';ctx.lineWidth=1;
-  traceLine(curve[18],fx,fy,g.state==='fight'?Math.min(1,g.looseLine||0)*48:wheeled?8:H*.077);
+  traceLine(curve[18],fx,fy,g.state==='fight'?slackSag(g):wheeled?8:H*.077,g.state==='fight');
   if(pose&&g.state!=='fight')floatMark(fx,fy,pose.dip,g.distance);
   if(g.castRipple>0)drawCastRipple(fx,fy,g.castRipple,g.distance);
  }
 }
+if(bellDrill)return;
 const floatView=S.mode==='float'?floatPose(G,t):null,motion=castMotion(G);
-const tx=(G.target.x+(G.state==='fight'?(G.side||0)*.2:0))*W+(floatView?.offset||0),ty=waterY(G.state==='idle'?castDistance():G.distance);
+const tx=waterEntryX(G)*W+(floatView?.offset||0),ty=waterY(G.state==='idle'?castDistance():G.distance);
 const aiming=G.state==='idle'&&Date.now()<(G.aimUntil||0);
 if(G.state==='idle'){
  ctx.strokeStyle=aiming?'#f1dfaa':'#e1d4a65c';ctx.lineWidth=aiming?1.5:1;ctx.setLineDash(aiming?[]:[3,5]);
@@ -1066,7 +1327,7 @@ const pickup=G.onRack?0:progress*progress*(3-2*progress);
 const rackX=W*(.32+slot*.12);
 const bx=rackX+(W*.61-rackX)*pickup,by=H+H*(.014-foot*.04)*pickup;
 const steer=G.state==='fight'?(G.steerPose||0):0;
-const warning=G.state==='fight' && G.surgeTime<=0 && G.surge<.8 && G.surge>=0 ? (1-G.surge/.8)*G.energy : 0;
+const warning=heavyFactor()&&windingUp()?(.55+.45*(1-G.surge/1.4)):G.state==='fight' && G.surgeTime<=0 && G.surge<.8 && G.surge>=0 ? (1-G.surge/.8)*G.energy : 0;
 const swing=motion?.sweep||0,pitch=motion?.pitch||0;
 const heldAim=W*(hand?.575:.51),rackAim=rackX-W*.01;
 const heldX=warning*Math.sin(t*24)*W*.004+heldAim+(tx-heldAim)*swing+steer*W*.07+Math.sin(t*1.1)*W*.00075;
@@ -1091,7 +1352,7 @@ if(!hand){
  ctx.fillStyle='#b4b8a3';ctx.beginPath();ctx.arc(axleX,axleY,2.5,0,Math.PI*2);ctx.fill();ctx.restore();}
 if(motion)drawCastTackle(points[18],tx,ty,motion.flight,hand);
 else if(fishing){const fight=G.state==='fight';ctx.strokeStyle='#e1e8cc88';ctx.lineWidth=G.looseLine>.01?1.4:.8;
- traceLine(points[18],tx,ty,fight?Math.min(1,G.looseLine||0)*48:hand?H*.077:10);
+ traceLine(points[18],tx,ty,fight?slackSag(G):hand?H*.077:10,fight);
  if(floatView&&!fight)floatMark(tx,ty,floatView.dip,G.distance);
  if(G.castRipple>0)drawCastRipple(tx,ty,G.castRipple,G.distance);
  else if(!fight||G.fishDepth<.60){
@@ -1102,6 +1363,23 @@ else if(fishing){const fight=G.state==='fight';ctx.strokeStyle='#e1e8cc88';ctx.l
  }
 }
 if(fight){
+ drawFightWater(tx,ty);
+ // Two tightening amber rings and a shiver precede a strong run, even over deep water.
+ if(heavyFactor()&&windingUp()&&!G.onRack){
+  const p=1-G.surge/1.4;
+  ctx.save();
+  for(let j=0;j<2;j++){
+   const phase=(p*1.5+j*.5)%1;
+   ctx.strokeStyle='rgba(255,198,106,'+(.22+.7*phase)+')';
+   ctx.lineWidth=1+phase*1.4;ctx.beginPath();
+   ctx.ellipse(tx,ty,42-35*phase,13-10*phase,0,0,Math.PI*2);ctx.stroke();
+  }
+  if(G.setSide){
+   ctx.strokeStyle='#ffe898';ctx.lineWidth=2.6;
+   ctx.beginPath();ctx.ellipse(tx,ty,13,5,0,0,Math.PI*2);ctx.stroke();
+  }
+  ctx.restore();
+ }
  if(revisedVisuals&&!hand&&G.outSpeed>.08){
   // Surface disturbance follows line payout even when the fish itself stays deep.
   const slip=Math.min(1,G.outSpeed/2.4),radius=4+slip*10;
@@ -1144,8 +1422,17 @@ for(const event of ['pointerup','pointercancel','lostpointercapture']){
 }
 $('recallFloat').onclick=()=>{if(started&&!modalType&&!reviewMode&&waitingOnFloat())idle('已收回手竿，可以重新选点。');};
 window.addEventListener('blur',()=>{releaseAction();G.lift=false;});
+function pressureKey(e,down){
+ const side=e.code==='KeyA'?-1:e.code==='KeyD'?1:0;
+ if(!side||G.state!=='fight'||S.mode!=='bottom'||G.onRack)return;
+ if(down&&(e.repeat||modalType||e.ctrlKey||e.metaKey||e.altKey||['INPUT','SELECT','TEXTAREA'].includes(document.activeElement.tagName)))return;
+ if(down)G.keySteer=side;
+ else if(G.keySteer===side)G.keySteer=0;
+}
+document.addEventListener('keydown',e=>pressureKey(e,true));
+document.addEventListener('keyup',e=>pressureKey(e,false));
 function steerOnWater(x){
- const offset=x-(G.target.x+(G.side||0)*.2);
+ const offset=x-waterEntryX(G);
  G.steer=Math.sign(offset)*clamp((Math.abs(offset)-.02)/.11,0,1);
 }
 function releaseWater(e){
@@ -1166,7 +1453,7 @@ canvas.addEventListener('pointerdown',e=>{if(!started||modalType||e.button!==0||
  for(let i=0;i<parked.length;i++){
   const entry=parked[i];if(!entry||entry.game.state==='idle')continue;
   const fy=waterY(entry.game.distance)/H;
-  if((Math.abs(x-entry.game.target.x)*r.width<17&&Math.abs(y-fy)*r.height<22)||(y>.60&&Math.abs(x-(.32+i*.12))*r.width<15)){switchRod(i);return;}
+  if((Math.abs(x-waterEntryX(entry.game))*r.width<17&&Math.abs(y-fy)*r.height<22)||(y>.60&&Math.abs(x-(.32+i*.12))*r.width<15)){switchRod(i);return;}
  }
  if(beginFloatStrike(e.pointerId)){
   e.preventDefault();canvas.setPointerCapture(e.pointerId);waterPointer=e.pointerId;return;
@@ -1186,48 +1473,115 @@ document.addEventListener('keyup',e=>{
  if(actionSource===e.code){e.preventDefault();releaseAction(e.code);}
 });
 $('depth').oninput=e=>{S.depth=+e.target.value;sync();};$('depth').onchange=()=>save();$('speed').oninput=e=>{S.speed=+e.target.value;sync();};$('bait').onchange=e=>{S.bait=e.target.value;sync();save();};
-document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const d=b.dataset;if(d.fishTarget){selectFishTarget(d.fishTarget);return;}if(d.targetDepart){departForFish(d.targetDepart);return;}if(d.targetWait){waitForTargetPeriod(d.targetWait);return;}if(d.market){market(d.market);return;}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const d=b.dataset;if(modalType==='gm'){gmAction(d);return;}if(d.bigReward){claimBigFish(d.bigReward);return;}if(d.fishTarget){selectFishTarget(d.fishTarget);return;}if(d.targetDepart){departForFish(d.targetDepart);return;}if(d.targetWait){waitForTargetPeriod(d.targetWait);return;}if(d.market){market(d.market);return;}
 if(modalType==='base'&&S.water===0&&S.breamOrderDone&&!S.pending&&!G.practice){
  if('baseUpgrade'in d&&S.gear.reel===0){buyGear('reel');return;}
  if('riverTrip'in d&&S.gear.reel>0&&!outingNeeds(fishTargets.perch).length){
   S.targetFish='perch';applyOuting(fishTargets.perch);return;
  }
 }
-if(d.outing){depart(d.outing);return;}if(d.prizeCue&&modalType==='drills'){duck=3;prizeSound(d.prizeCue);return;}if(d.trial!==undefined){trial(Number(d.trial));return;}if(G.practice&&d.menu){toast('先点试竿结束练习。');return;}if(d.menu)menu(d.menu);if(d.mode==='spin'&&rackBusy()){toast('先收起架上的竿，再开始主动路亚。');return;}if(d.mode&&G.state==='idle'&&!modalType){S.mode=d.mode;sync();save();}if(d.spot!==undefined){changeSpot(+d.spot);return;}if(d.landing!==undefined){chooseLandingPreset(Number(d.landing));return;}if(d.settle)settle(d.settle);if(d.shopTab){shopTab=d.shopTab;shop();}if(d.buyGear)buyGear(d.buyGear);if(d.buyBait){const k=d.buyBait,p=BAITS[k][1]*20;if(S.money>=p){S.money-=p;S.baitStock[k]=Math.min(999,S.baitStock[k]+20);save();sync();shop();}}if(d.travel!==undefined)doTravel(+d.travel);if(d.sell||d.release){const id=d.sell||d.release,c=S.keep.find(c=>c.id===id);if(c){S.keep=S.keep.filter(c=>c.id!==id);if(d.sell)S.money+=c.value;save();sync();keeper();}}if('sellAll'in d&&modalType==='keep'){const receipt=sellMarketFish();if(receipt){save();sync();keeper();toast(receipt);}}if('rescue'in d){if(S.money<10&&Object.values(S.baitStock).every(n=>n===0)){S.baitStock.worm=15;save();sync();shop();toast('领取了 15 份应急蚯蚓。');}else toast('还有资金或饵料，暂不需要应急补给。');}if('playtestExport'in d)exportPlaytest();if('export'in d)downloadJson('静水远行',saveSnapshot());if('import'in d)$('importFile').click();if('reset'in d&&confirm('清空本游戏的进度？建议先导出备份。')){closePlaytestCasts('重置存档');parked.fill(null);slot=0;resetLine(G);S=defaults();closeModal();start();toast('已开始新的远行。');}});
-$('importFile').onchange=async e=>{if(reviewMode)return;const file=e.target.files[0];if(!file)return;try{if(file.size>1000000)throw Error('文件超过 1 MB');const next=clean(JSON.parse(await file.text()));if(!confirm('用导入的存档替换当前进度？'))return;try{localStorage.setItem(KEY+'_before_import',JSON.stringify(saveSnapshot()));}catch{}closePlaytestCasts('导入存档');parked.fill(null);slot=0;resetLine(G);S=next;enterBank();G.target=restoredAim();G.state=S.pending?'result':'idle';G.hold=false;save();sync();if(S.pending)showResult();else closeModal();toast('存档导入完成。');}catch(err){toast('无法导入：'+err.message+'，当前进度未更改。');}finally{e.target.value='';}};
+if(d.bellTest!==undefined){startBellDrill();return;}if(d.outing){depart(d.outing);return;}if(d.prizeCue&&modalType==='drills'){duck=3;prizeSound(d.prizeCue);return;}if(d.trial!==undefined){trial(Number(d.trial));return;}if(G.practice&&d.menu){toast('先点试竿结束练习。');return;}if(d.menu)menu(d.menu);if(d.mode==='spin'&&rackBusy()){toast('先收起架上的竿，再开始主动路亚。');return;}if(d.mode&&G.state==='idle'&&!modalType){S.mode=d.mode;sync();save();}if(d.spot!==undefined){changeSpot(+d.spot);return;}if(d.landing!==undefined){chooseLandingPreset(Number(d.landing));return;}if(d.settle)settle(d.settle);if(d.shopTab){shopTab=d.shopTab;shop();}if(d.buyGear)buyGear(d.buyGear);if(d.buyBait){const k=d.buyBait,p=BAITS[k][1]*20;if(S.money>=p){S.money-=p;S.baitStock[k]=Math.min(999,S.baitStock[k]+20);save();sync();shop();}}if(d.travel!==undefined)doTravel(+d.travel);if(d.sell||d.release){const id=d.sell||d.release,c=S.keep.find(c=>c.id===id);if(c){S.keep=S.keep.filter(c=>c.id!==id);if(d.sell)S.money+=c.value;save();sync();keeper();}}if('sellAll'in d&&modalType==='keep'){const receipt=sellMarketFish();if(receipt){save();sync();keeper();toast(receipt);}}if('rescue'in d){if(S.money<10&&Object.values(S.baitStock).every(n=>n===0)){S.baitStock.worm=15;save();sync();shop();toast('领取了 15 份应急蚯蚓。');}else toast('还有资金或饵料，暂不需要应急补给。');}if('playtestExport'in d)exportPlaytest();if('export'in d)downloadJson('静水远行',saveSnapshot());if('import'in d)$('importFile').click();if('reset'in d&&confirm('清空本游戏的进度？建议先导出备份。')){closePlaytestCasts('重置存档');parked.fill(null);slot=0;resetLine(G);setClockFrozen(false);S=defaults();closeModal();start();toast('已开始新的远行。');}});
+$('importFile').onchange=async e=>{if(reviewMode)return;const file=e.target.files[0];if(!file)return;try{if(file.size>1000000)throw Error('文件超过 1 MB');const next=clean(JSON.parse(await file.text()));if(!confirm('用导入的存档替换当前进度？'))return;try{localStorage.setItem(KEY+'_before_import',JSON.stringify(saveSnapshot()));}catch{}closePlaytestCasts('导入存档');parked.fill(null);slot=0;resetLine(G);setClockFrozen(false);S=next;enterBank();G.target=restoredAim();G.state=S.pending?'result':'idle';G.hold=false;save();sync();if(S.pending)showResult();else closeModal();toast('存档导入完成。');}catch(err){toast('无法导入：'+err.message+'，当前进度未更改。');}finally{e.target.value='';}};
 document.addEventListener('visibilitychange',()=>{G.hold=false;G.lift=false;if(document.hidden)save();});window.addEventListener('pagehide',e=>{if(!e.persisted)closePlaytestCasts('离开页面');save();});window.addEventListener('beforeunload',save);setInterval(()=>{if(started)save();},15000);
 let watchingFloat=false;
 $('lens').onclick=()=>{watchingFloat=!watchingFloat;$('lens').setAttribute('aria-pressed',String(watchingFloat));$('lens').classList.toggle('active',watchingFloat);};
-function endPractice(message){
+function endPractice(message,finished=false){
  const original=G.practice;
  if(!original)return false;
+ const elapsed=G.timer,c=original.control;
  releaseAction();
  S.water=original.water;S.spot=original.spot;S.mode=original.mode;S.gear=original.gear;S.drag=original.drag;S.locked=original.locked;S.bait=original.bait;
  $('drills').textContent='试竿';G.practice=null;resetLine(G);G.walkTarget=0;G.target=original.target;
- sync();renderHUD();toast(message);return true;
+ sync();renderHUD();
+ if(finished&&c){
+  openModal('drills','试竿 · '+message,
+   '<div class="gear-brief"><b>'+trials[original.trial][3]+'</b><p>搏鱼 '+elapsed.toFixed(1)+' 秒　最远 '+c.peakDistanceM.toFixed(1)+' 米</p>'+
+   (c.bankSlipM!==undefined?'<p>近岸一冲 · '+(c.bankBraced?'压住了':'未压住')+'　滑出 '+c.bankSlipM.toFixed(2)+' 米</p>':'')+
+   (c.returnSeconds&&original.trial!==12?'<p>回鱼阶段 '+c.returnSeconds.toFixed(1)+' 秒　有效领鱼 '+(c.leadSeconds||0).toFixed(1)+' 秒</p>':'')+
+   '<p>压住外冲 '+c.bracedRuns+' / '+c.runs+' 次　'+(c.lifts?'抓准提竿时机 '+c.timedLifts+' / '+c.lifts+' 次':'未提竿')+'</p>'+
+   '<p>有效侧压 '+c.pressureSeconds.toFixed(1)+' 秒　鱼恢复体力 '+c.restSeconds.toFixed(1)+' 秒</p></div>'+
+   '<button class="primary" data-trial="'+original.trial+'">再试一次</button>');
+ }else toast(message);
+ return true;
 }
 const trials=[
  ['float',.5,'bream','手竿 · 0.5 kg 欧鳊'],
  ['float',1,'bream','手竿 · 1 kg 欧鳊'],
  ['float',4.5,'carp','手竿 · 4.5 kg 鲤鱼'],
  ['bottom',1,'bream','底竿 · 1 kg 欧鳊'],
- ['bottom',2,'bream','底竿 · 2 kg 欧鳊'],
+ ['bottom',2,'bream','底竿 · 2 kg 欧鳊 · 2 kgf 轮'],
  ['bottom',.55,'carp','底竿 · 550 克鲤鱼 · 4 kgf 轮',{reel:1,drag:95,distance:14,surge:.6}],
  ['bottom',2.5,'bream','底竿 · 2.5 kg 欧鳊 · 4 kgf 轮',{reel:1,distance:14}],
+ ...[2,3,4].map(tier=>['bottom',8,'catfish','8 kg 六须鲶 · '+GEAR.reel[tier][3]+' kgf / '+GEAR.reel[tier][5]+' m',{tier,reel:tier,distance:35,drag:95}]),
+ ['bottom',2,'bream','底竿 · 2 kg 欧鳊 · 4 kgf 轮',{reel:1}],
+ ['bottom',8,'catfish','控线挑战 · 8 kg 六须鲶 · 10 kgf / 70% 泄力',{tier:3,reel:3,distance:35,drag:70}],
+ ['bottom',8,'catfish','近岸练习 · 8 kg 六须鲶 · 10 kgf',{tier:3,reel:3,distance:20,drag:95,energy:.10}],
 ];
+// Temporary rack for a blind listening drill. Normal rods and the game clock stay paused.
+let bellDrill=null;
+const bellNames=['左竿','中竿','右竿'];
+function startBellDrill(answer=Date.now()%3){
+ if(modalType!=='drills'||reviewMode||G.practice||G.state!=='idle'||rackBusy())return;
+ closeModal();enableEffects();
+ modalType='bells';document.body.classList.toggle('bell-test',true);
+ $('drills').textContent='退出辨铃';
+ const rods=bellNames.map((name,i)=>{
+  const el=$('slot'+i);
+  el.title='选择'+name;el.textContent=(i+1)+' · '+name;
+  el.classList.toggle('active',false);el.classList.toggle('alert',false);
+  return {settings:{mode:'bottom'},game:{state:'wait',onRack:true,target:{x:.24+.23*i},distance:22,castNote:{rod:i}}};
+ });
+ bellDrill={rods,answer,time:0};
+}
+function stepBellDrill(dt){
+ const drill=bellDrill;
+ drill.time+=dt;
+ drill.rods.forEach(({game:g},i)=>{
+  const age=drill.time-(.7+i*1.45);
+  if(drill.time>=5.6&&i===drill.answer&&g.state!=='bite'){
+   g.state='bite';startBellMotion(g);
+  }else if(age>=0&&!g.probe){
+   g.state='nibble';g.probe={period:.28,strength:7,taps:i===1?2:1};startBellMotion(g);
+  }
+  if(g.state==='wait')return;
+  advanceBell(g,dt);
+  if(g.state==='nibble'&&g.signalAge>=g.probe.period*g.probe.taps)g.state='wait';
+ });
+}
+function finishBellDrill(choice){
+ const {answer,rods}=bellDrill,early=rods[answer].game.state!=='bite'||rods[answer].game.signalAge<.12;
+ bellDrill=null;modalType='';document.body.classList.toggle('bell-test',false);
+ $('drills').textContent='试竿';rackLabels();renderHUD();
+ if(choice===undefined){$('action').focus();return;}
+ const result=early?'刚才只是轻碰，等持续铃响后再选。':
+  (choice===answer?'听对了。':'你选了'+bellNames[choice]+'。')+'持续铃来自'+bellNames[answer]+'。';
+ openModal('drills','三底竿 · 辨铃','<p>'+result+'</p><button data-bell-test>再听一次</button>');
+}
 $('drills').onclick=()=>{
+ if(bellDrill){finishBellDrill();return;}
  if(G.practice){endPractice('已收起练习竿。');return;}
  if(!started||G.state!=='idle'||rackBusy()){toast('先收竿，再进入试竿。');return;}
- openModal('drills','白桦湖 · 负载练习','<p>底竿默认配 2 kgf 轮。2.5 kg 欧鳊用 4 kgf 轮，可按 L 对比锁轮与出线。练习免鱼饵，渔获不入鱼护。</p><div class="tabs">'+trials.map((v,i)=>'<button data-trial="'+i+'">'+v[3]+'</button>').join('')+'</div>'+ '<div class="tabs" aria-label="奖杯音效试听"><button data-prize-cue="star">试听奖杯音效</button><button data-prize-cue="blue">试听超级稀有音效</button></div>');
+ const buttons=ids=>'<div class="tabs">'+ids.map(i=>'<button data-trial="'+i+'">'+trials[i][3]+'</button>').join('')+'</div>';
+ openModal('drills','试竿 · 不消耗鱼饵，不计入渔获',
+  '<div class="gear-brief"><b>大鱼练习 · 先试最后 20 米</b>'+
+  '<p>按住空格收线。鱼往右游按 A 左压，往左游按 D 右压。金圈收拢时保持低竿，青圈散开时按 Shift 半秒，松开时继续收线。</p>'+
+  '<p>按 H 或点体力条旁的按钮，切换文字引导和水面模式。</p>'+
+  buttons([12,11])+'</div>'+
+  '<b>全程搏鱼 · 35 米起步</b><p>常规组泄力 95%。控线挑战用 10 kgf 轮，试着保持 70% 泄力守住 180 米线杯。</p>'+
+  buttons([7,8,9])+
+  '<b>手竿与底竿</b><p>2 kg 欧鳊用 18 米、100% 泄力对照。按 L 切换锁轮。</p>'+
+  buttons([0,1,2,3,4,10,5,6])+
+  '<p><button data-bell-test>三底竿 · 辨铃</button> 隐藏仪表和提示。等持续铃响后，点竿位或按 1 / 2 / 3 选左、中、右竿。</p>'+
+  '<div class="tabs" aria-label="奖杯音效试听"><button data-prize-cue="star">试听奖杯音效</button><button data-prize-cue="blue">试听超级稀有音效</button></div>');
 };
-function trial(i){
+function trial(i,seed=reviewSeed){
  if(modalType!=='drills'||!trials[i])return;
  const [mode,weight,species,,preset={}]=trials[i];
- const original={mode:S.mode,gear:S.gear,drag:S.drag,locked:S.locked,bait:S.bait,target:G.target,water:S.water,spot:S.spot};
+ const original={trial:i,energy:preset.energy,mode:S.mode,gear:S.gear,drag:S.drag,locked:S.locked,bait:S.bait,target:G.target,water:S.water,spot:S.spot};
  closeModal();
- S.water=0;S.spot=0;S.mode=mode;S.drag=preset.drag??100;S.locked=false;S.gear={rod:0,line:0,reel:preset.reel??0};
- $('drills').textContent='结束试竿';G.practice=original;G.castGear={...S.gear};G.gentle=false;G.target={x:.52,y:.6};G.state='bite';G.distance=G.castLength=preset.distance??(mode==='float'?5.2:18);G.castNote={...spotContext(G.distance),rod:slot,spot:S.spot,hook:S.hook,bait:S.bait};
- G.fish={id:'practice',species,weight,water:0,value:0};strike();G.headingSeed=0;G.surge=preset.surge??G.surge;sync();
+ S.water=species==='catfish'?1:0;S.spot=species==='catfish'?2:0;S.mode=mode;S.drag=preset.drag??100;S.locked=false;S.gear={rod:preset.tier??0,line:preset.tier??0,reel:preset.reel??0};
+ $('drills').textContent='结束试竿';G.practice=original;G.practiceRng=seed>>>0;G.crankAngle=0;G.castGear={...S.gear};G.gentle=false;G.target={x:.52,y:.6};G.state='bite';G.distance=G.castLength=preset.distance??(mode==='float'?5.2:18);G.castNote={...spotContext(G.distance),rod:slot,spot:S.spot,hook:S.hook,bait:S.bait};
+ G.fish={id:'practice',species,weight,water:S.water,value:0};strike();G.headingSeed=0;G.surge=preset.surge??G.surge;sync();
 }
 const parked=[null,null,null];
 let slot=0;
@@ -1245,7 +1599,7 @@ function changeSpot(spot){
 }
 function setOnRack(value){
  if(value)releaseAction();
- G.onRack=value;G.hold=false;G.lift=false;G.steer=0;G.walkTarget=G.position||0;
+ G.onRack=value;G.keySteer=0;G.hold=false;G.lift=false;G.steer=0;G.walkTarget=G.position||0;
  if(!value)pickupAt=sceneTime;
  if(reviewMode)reviewEvent(value?'put_down':'pick_up',reviewRodNames[slot]);
 }
@@ -1254,6 +1608,7 @@ function toggleRack(){
  setOnRack(!G.onRack);
 }
 function switchRod(next){
+ if(bellDrill)return finishBellDrill(next);
  if(!started||modalType)return;
  if(next===slot){toggleRack();return;}
  if(G.practice||G.state==='result'||(S.mode==='spin'&&G.state!=='idle')){toast('请先结束当前操作。');return;}
@@ -1311,6 +1666,32 @@ function consumeBiteTime(remaining,dt){
  if(Number.isFinite(G.waitElapsed))G.waitElapsed+=Math.min(dt,Math.max(0,remaining));
  return remaining-dt;
 }
+function advanceBottomSignal(dt){
+ while(G.state==='wait'||G.state==='nibble'){
+  const moving=G.state==='nibble',key=moving?'timer':'waitLeft';
+  const spent=Math.min(dt,Math.max(0,G[key]));
+  if(moving)advanceBell(G,spent);
+  G[key]=consumeBiteTime(G[key],spent);
+  if(G[key]>1e-9)return;
+  dt-=spent;
+  if(moving){
+   const pause=G.probe?.gap;
+   G.probe=null;
+   if(pause==null){bite();return;}
+   G.state='wait';G.waitLeft=pause;
+  }else{
+   const probe=G.pattern?.probes[G.probeIndex];
+   if(!probe){bite();return;}
+   G.probeIndex++;G.probe=probe;G.state='nibble';G.timer=probe.duration;
+   startBellMotion(G);
+   if(G.playtest){
+    G.playtest.probes.push({at:playtestNumber(G.waitElapsed),taps:probe.taps,
+     period:playtestNumber(probe.period),strength:playtestNumber(probe.strength)});
+   }
+  }
+ }
+ if(G.state==='bite')advanceBell(G,dt);
+}
 function advanceFishSignal(dt){
  if(G.state==='casting'&&S.mode!=='spin'){
   G.timer-=dt;if(G.timer>0)return;
@@ -1321,18 +1702,8 @@ function advanceFishSignal(dt){
   if(remaining>0&&G.state==='fight')fightStep(remaining);
   return;
  }
- if(G.state==='bite'&&S.mode==='bottom'){advanceBell(G,dt);return;}
- if(G.state==='wait'){
-  G.waitLeft=consumeBiteTime(G.waitLeft,dt);
-  if(G.waitLeft>0)return;
-  dt=-G.waitLeft;
-  G.state='nibble';G.timer=1.3;if(S.mode==='bottom')startBellMotion(G);
- }
- if(G.state==='nibble'){
-  if(S.mode==='bottom')advanceBell(G,Math.min(dt,G.timer));
-  G.timer=consumeBiteTime(G.timer,dt);
-  if(G.timer<=0)bite();
- }else if(G.state==='bite'&&Number.isFinite(G.timer)){
+ if(S.mode==='bottom'){advanceBottomSignal(dt);return;}
+ if(G.state==='bite'&&Number.isFinite(G.timer)){
   G.timer-=dt;if(G.timer<=0)idle('浮漂已经回正，鱼吐钩了。','lost');
  }
 }
@@ -1394,6 +1765,12 @@ const shoreImage=typeof Image==='undefined'?null:new Image();
 if(shoreImage)shoreImage.src='shores.jpg';
 const score=$('score');let listening=false,enabled=true,volume=.08,duck=0;
 try{const pref=JSON.parse(localStorage.getItem('stillwater_audio')||'{}');enabled=pref.enabled!==false;volume=num(pref.volume,.08,0,1);}catch{}
+// Sound synthesis must not advance the fishing RNG, even on the first buffer fill.
+let noiseState=0x6d2b79f5;
+function effectNoise(){
+ noiseState^=noiseState<<13;noiseState^=noiseState>>>17;noiseState^=noiseState<<5;
+ return noiseState/2147483648;
+}
 // The ratchet follows payout at the spool even while the crank gains line.
 let ratchetBuffer=null,ratchetPhase=0,ratchetRod=null,ratchetLastTick=-Infinity;
 function updateLineSound(dt){
@@ -1407,7 +1784,7 @@ function updateLineSound(dt){
   const samples=ratchetBuffer.getChannelData(0);
   for(let i=0;i<samples.length;i++){
    const t=i/rate;
-   const hit=(Math.random()*2-1)*Math.exp(-t/.0016);
+   const hit=effectNoise()*Math.exp(-t/.0016);
    samples[i]=hit*.52+Math.sin(2*Math.PI*1820*t)*Math.exp(-t/.0028)*.34+
     (t>.005?.22*Math.sin(2*Math.PI*930*(t-.005))*Math.exp(-(t-.005)/.003):0);
   }
@@ -1436,17 +1813,20 @@ function startBellMotion(g){
 }
 function tipSignal(g,mode){
  if(mode!=='bottom'||!['bite','nibble'].includes(g.state))return 0;
- const age=g.signalAge||0,probe=g.state==='nibble',period=probe?.28:.48;
- if(probe&&age>=2*period)return 0;
+ const age=g.signalAge||0,probe=g.state==='nibble',period=probe?(g.probe?.period??.28):.48;
+ if(probe&&age>=(g.probe?.taps??2)*period)return 0;
  const wave=(1-Math.cos(2*Math.PI*age/period))/2;
- return probe?(age<period?7:4)*wave:13*Math.min(1,age/.18)+8*wave;
+ return probe?(g.probe?.strength??7)*(age<period?1:4/7)*wave:13*Math.min(1,age/.18)+8*wave;
 }
 function advanceBell(g,dt){
- const probe=g.state==='nibble',period=probe?.28:.48;
+ const probe=g.state==='nibble',period=probe?(g.probe?.period??.28):.48;
  const old=g.signalAge||0;g.signalAge=old+Math.max(0,dt);
  // The clapper strikes during the moving tip's first downswing each cycle.
  const beat=age=>Math.floor(age/period+.75);
- if(beat(old)!==beat(g.signalAge)&&(!probe||beat(old)<2))rodBell(g.castNote?.rod??slot,probe?.35:.8);
+ if(beat(old)!==beat(g.signalAge)&&(!probe||beat(old)<(g.probe?.taps??2))){
+  const level=(g.probe?.strength??7)*.05*(beat(old)? .72:1);
+  rodBell(g.castNote?.rod??slot,probe?level:.8);
+ }
  if(!probe&&Number.isFinite(g.hookedDistance)){
   g.distance=g.hookedDistance+2.4*(1-Math.exp(-g.signalAge/4));g.lineOut=g.distance;
  }
@@ -1455,14 +1835,18 @@ function rodBell(rod,strength){
  if(!audio || audio.state==='suspended')return;
  const pan=audio.createStereoPanner?.();
  if(pan){pan.pan.value=(rod-1)*.75;pan.connect(audio.destination);}
- for(const offset of [0])for(const [freq,volume] of [[1510,.016],[2290,.008],[3650,.003]]){
-  const start=audio.currentTime+offset, o=audio.createOscillator(),g=audio.createGain();
-  o.frequency.value=freq*(1+offset*.09);g.gain.setValueAtTime(volume*strength,start);g.gain.exponentialRampToValueAtTime(.0001,start+.25);o.connect(g).connect(audio.destination);o.start(start);o.stop(start+.26);
+ // Retain a pitch cue when stereo is unavailable or summed to mono.
+ const pitch=[.84,1,1.19][rod]??1;
+ for(const [freq,volume] of [[1510,.016],[2290,.008],[3650,.003]]){
+  const start=audio.currentTime,o=audio.createOscillator(),g=audio.createGain();
+  o.frequency.value=freq*pitch;
+  g.gain.setValueAtTime(volume*strength,start);g.gain.exponentialRampToValueAtTime(.0001,start+.25);
+  o.connect(g).connect(pan??audio.destination);o.start(start);o.stop(start+.26);
  }
 }
 function waterSound(kind){if(!audio)return;try{
  const len=kind==='splash'?.46:.21,n=Math.ceil(len*audio.sampleRate),b=audio.createBuffer(1,n,audio.sampleRate),v=b.getChannelData(0);
- for(let i=0;i<n;i++)v[i]=(Math.random()*2-1)*Math.sin(Math.min(1,i/180)*Math.PI/2)*Math.exp(-4*i/n);
+ for(let i=0;i<n;i++)v[i]=effectNoise()*Math.sin(Math.min(1,i/180)*Math.PI/2)*Math.exp(-4*i/n);
  const source=audio.createBufferSource(),filter=audio.createBiquadFilter(),gain=audio.createGain();source.buffer=b;filter.type='bandpass';filter.frequency.setValueAtTime(kind==='splash'?1550:780,audio.currentTime);filter.frequency.exponentialRampToValueAtTime(280,audio.currentTime+len);gain.gain.value=kind==='splash'?.38:.16;source.connect(filter).connect(gain).connect(audio.destination);source.start();
  }catch{}}
 musicUI();
@@ -1676,7 +2060,7 @@ function castPreview(context){
  const choices=pool(context),outlook=localOutlook(context,choices);
  let waitHint='';
  if((riverFishing()||mountainFishing())&&S.mode==='bottom'&&choices.length){
-  const typical=biteDelay(biteRate()*outlook.activity,.5,125)+1.3;
+  const typical=biteDelay(biteRate()*outlook.activity,.5,125)+bottomTakeOffset;
   waitHint=caughtSoFar()<3?'前三条鱼有短等口保护。':'真口等待中位数约 '+Math.round(typical)+' 秒。';
  }
  return {choices,depthHint,outlook,waitHint};
@@ -1693,6 +2077,31 @@ function scheduleBite(context=spotContext(),preview=castPreview(context)){
  const roll=Math.random();
  const seconds=gentle?3+roll*3:biteDelay(rate,roll,outlook?125:85);
  return {gentle,seconds,choices,note:outlook?.note??''};
+}
+// Distribute independent taps before the scheduled take. A long quiet gap
+// represents a visitor that leaves without taking the bait. No extra bait or fish roll.
+const bottomTakeOffset=1.3;
+function bottomPattern(seconds,seed,gentle){
+ // A local sequence keeps additional bell movements independent of the catch lottery.
+ let state=Math.floor(seed*4294967296)>>>0;
+ const random=()=>((state=(Math.imul(state,1664525)+1013904223)>>>0)/4294967296);
+ const takeAt=seconds+bottomTakeOffset;
+ const roll=random(),count=roll<.12?0:roll<.49?1:roll<.83?2:3;
+ const probes=[];
+ let start=takeAt;
+ function prepend(gap,light){
+  const period=.24+random()*.27,taps=random()<(light ? .22 : .48)?2:1;
+  const strength=(light?3.5:5)+random()*(light?2:5);
+  const duration=period*taps;
+  if(start-gap-duration<1.55)return false;
+  start-=gap+duration;probes.unshift({period,taps,strength,duration,gap});return true;
+ }
+ for(let i=0;i<count;i++){
+  const gap=gentle ? .38+random()*.94 : .4+random()**1.4*3.2;
+  if(!prepend(gap,i>0))break;
+ }
+ if(!gentle&&random()<.27)prepend(7+random()*13,true);
+ return {takeAt,firstDelay:start,probes};
 }
 function rollFish(choices=pool()){
  if(!choices.length)return null;
@@ -1736,17 +2145,25 @@ function loseHookAt(){
 }
 function activeGear(){return G.state==='idle'?S.gear:G.castGear??S.gear;}
 function rig(gear=activeGear()){
- const [,,reel,dragMax,mechanism]=GEAR.reel[gear.reel];
- return {rod:7*GEAR.rod[gear.rod][2],line:GEAR.line[gear.line][2],mechanism,dragMax,speed:(S.mode==='bottom'?6.5:5)*reel,torque:3.6*reel,length:rodDimensions[S.mode].length};
+ const [,,reel,dragMax,mechanism,capacity,torque]=GEAR.reel[gear.reel];
+ return {rod:7*GEAR.rod[gear.rod][2],line:GEAR.line[gear.line][2],mechanism,dragMax,speed:(S.mode==='bottom'?6.5:5)*reel,capacity,torque,length:rodDimensions[S.mode].length};
 }
 function displayNumber(value){return String(Number(value.toFixed(1)));}
 function displayFishWeight(weight){
  return weight<1?Math.round(weight*1000)+' g':weight.toFixed(2)+' kg';
 }
-function syncRig(){const r=rig();$('lock').textContent=S.locked?'解锁泄力':'锁轮';$('quickLock').textContent=S.locked?'解锁 · L':'锁轮 · L';$('quickLock').hidden=S.mode==='float';$('quickLock').setAttribute('aria-pressed',String(S.locked));$('drag').disabled=!!S.locked;$('dragPanel').hidden=S.mode==='float';$('power').value=S.power;$('power').disabled=G.state!=='idle';$('powerLabel').textContent=S.power+'% · '+castDistance()+' m';$('drag').value=S.drag;$('dragLabel').textContent=displayNumber(r.dragMax*S.drag/100)+' kgf';}
+function recommendedDrag(r){
+ return Math.min(100,Math.floor(90*weakestPart(r,false).limit/r.dragMax));
+}
+function syncRig(){const r=rig();$('lock').textContent=S.locked?'解锁泄力':'锁轮';$('quickLock').textContent=S.locked?'解锁 · L':'锁轮 · L';$('quickLock').hidden=S.mode==='float';$('quickLock').setAttribute('aria-pressed',String(S.locked));$('drag').disabled=!!S.locked;$('dragPanel').hidden=S.mode==='float';$('power').value=S.power;$('power').disabled=G.state!=='idle';$('powerLabel').textContent=S.power+'% · '+castDistance()+' m';$('drag').value=S.drag;$('dragLabel').textContent=S.drag+'% · '+displayNumber(r.dragMax*S.drag/100)+' kgf';
+ const risk=$('dragRisk'),safe=recommendedDrag(r);
+ risk.hidden=S.mode==='float'||S.locked||S.drag<=safe;
+ risk.textContent=risk.hidden?'':weakestPart(r,false).name+'余量较小，建议调至 '+safe+'% 以下。';
+}
 function reelMotion(g,locked){
  const wind=g.reelSpeed||0,slip=g.outSpeed||0,net=slip-wind;
  const travel=net>.025?'净出线':net<-.025?'净回线':'线长持平';
+ const spoolCapacity=rig(g.castGear??S.gear).capacity;
  if(g.lineOut>=spoolCapacity-10)return '线杯剩 '+displayNumber(spoolCapacity-g.lineOut)+' m · '+(locked?'已锁轮 · ':'')+travel;
  if(locked)return '已锁轮 · '+(g.hold&&wind<=.025?'摇不动':travel);
  if(slip>.025)return '泄力滑出 · '+travel;
@@ -1798,12 +2215,62 @@ function fishHeading(dt,run,command){
  G.side=clamp(side+(lateralDrive-sidewaysPull)*dt/2.8,-1,1);
  return G.swimForce*Math.cos(G.swimHeading-bearing);
 }
+// Loaded fish can be turned against their lateral travel. Use observed motion,
+// never the next random turn. Small fish and fixed-line rods keep their old fight.
+function heavyFactor(){
+ return S.mode==='bottom'&&G.state==='fight'?clamp((G.fish.weight-4)/3,0,1):0;
+}
+function windingUp(){return G.surgeTime<=0&&G.surge>0&&G.surge<=1.4;}
+function settling(){
+ return G.surgeTime<=0&&G.runPressure<.47&&G.runPressure>.015&&!windingUp();
+}
+function workFish(dt,heavy,run,launch){
+ const contact=G.looseLine<=.001?clamp(G.load/G.fish.weight,0,1):0;
+ const travel=clamp((G.crossSpeed||0)/.6,-1,1);
+ // A steady pull eventually lines the fish up with the rod. Changing sides
+ // restores the useful angle. Keep a centred rod neutral during the return.
+ const pose=G.steerPose;
+ G.alignedPose=pose+((G.alignedPose||0)-pose)*Math.exp(-dt/3.5);
+ const angle=pose-clamp(G.alignedPose,Math.min(0,pose),Math.max(0,pose));
+ const resist=G.onRack?0:-travel*angle*contact;
+ // Build pressure over several frames. A late correction cannot stop the first kick.
+ G.counter=resist+((G.counter||0)-resist)*Math.exp(-dt*4);
+ // A fish can turn as it winds up. Keep the angle already earned while the
+ // player maintains the same loaded, low rod, even if the fish changes course.
+ if(!contact||G.lift||G.onRack||G.setSide*G.steerPose<.4)G.setSide=0;
+ if(windingUp()&&!G.lift&&resist>.4&&G.counter>.55&&!G.setSide)G.setSide=Math.sign(G.steerPose);
+ if(launch){
+  G.brace=G.lift?0:Math.max(G.setSide ? .75 : 0,G.counter);
+  G.setSide=0;G.pumpSpent=false;
+ }
+ if(!run||!contact||G.onRack)G.brace=0;
+ const turn=heavy*contact*(run?G.brace:Math.max(0,G.counter));
+ G.turnLoad=turn;
+ // Keep the effect proportional to the stroke and require a complete drop before rearming.
+ if(G.pumping&&!G.lift)G.lowering=true;
+ if(G.lowering&&(G.lift||G.raisedLine<.01))G.pumping=false;
+ if(G.lift&&G.raisedLine<.01&&!G.pumping&&!G.pumpSpent&&G.liftTime===0&&settling()&&contact>.45&&!G.onRack){
+  G.pumping=true;G.lowering=false;G.pumpSpent=true;
+ }
+ if(run||!contact||G.onRack||G.liftTime>1)G.pumping=false;
+ const stroke=G.pumping&&G.lift&&G.liftTime<.65?heavy*contact:0;
+ // Prolonged loss of pressure lets a fish catch its breath. Brief lowering is safe.
+ G.restTime=contact<.22&&!run?(G.restTime||0)+dt:0;
+ G.resting=G.restTime>.75;
+
+ G.energy=Math.max(.06,G.energy-dt*(.0035*turn+.04*stroke));
+ // Following a sideways run straightens the line behind the fish.
+ const trailing=run?0:heavy*contact*Math.max(0,-G.counter);
+ // Once the fish tires a taut sideways sweep can turn its head toward the
+ // bank. Reduce opposing thrust, never add metres to the spool directly.
+ G.leading=G.returning&&!run&&!G.bankPhase&&!G.lift&&G.distance>15?turn:0;
+ return 1-turn*(run ? .22 : .09)-stroke*.36+trailing*.055-.68*G.leading;
+}
 // Overdamped line-axis motion. Only a taut line can pull the fish back.
-const spoolCapacity=120;
 function reelFightStep(dt,instant,r,along,run){
- const limit=S.locked?Infinity:r.dragMax*S.drag/100;
+ const spoolCapacity=r.capacity,limit=S.locked?Infinity:r.dragMax*S.drag/100;
  const force=Math.max(0,along);
- const demand=along*(G.lift?1.07:.89);
+ const demand=along*(G.lift&&!G.pumping?1.07:.89);
  const mobility=.45+.4*G.runPressure+8/(1+G.swimForce**3);
  // EA in kgf for compatibility with the equipment HUD (400 kgf ~ 3923 N).
  const ea=400;
@@ -1849,6 +2316,11 @@ function reelFightStep(dt,instant,r,along,run){
    }
   }
  }else G.dragWindScale=1;
+ // Lowering a loaded rod unloads the handle. Only the line released by the
+ // actual falling tip can be taken up at free speed, and only while winding.
+ if(G.pumping&&!G.lift&&G.hold&&oldLift>G.raisedLine){
+  wind=Math.min(r.speed,wind+heavyFactor()*(oldLift-G.raisedLine)/dt);
+ }
  const trial=Math.max(.2,previous-wind*dt);
  // Solve T = EA * max(0,(free + lift - mobility*dt*T)/trial - 1).
  // At the last turn the spool can no longer slip. Solve the same elastic
@@ -1865,23 +2337,50 @@ function reelFightStep(dt,instant,r,along,run){
  G.load=ea*Math.max(0,actual/G.lineOut-1);
 }
 const bottomSlackLimit=6,bottomSlackGap=.02;
+// Once tired, coast between runs. Keep a burst in reserve for the bank.
+// Do not cancel a warning in progress, or re-arm by letting the fish back out.
+function returnStep(heavy){
+ if(!heavy)return;
+ if(G.bankPhase!=='turn'&&G.bankPhase!=='burst'){
+  if(G.energy>.22)G.returning=false;
+  if(G.energy<=.14&&!windingUp()&&G.surgeTime<=0)G.returning=true;
+  if(G.returning&&!G.bankPhase&&heavy>=.5&&G.distance<=15&&G.distance>=12&&G.burstReserve>.48&&G.runPressure<.015){
+   G.bankPhase='turn';
+   G.bankSide=G.side>0?-1:1;
+   G.surge=1.4;
+   G.inwardTime=0;
+   G.nextTurn=G.timer+3;
+  }
+ }
+ if(G.returning&&G.bankPhase!=='turn')G.surge=Math.max(3,G.surge);
+}
 function fightStep(dt,instant=false,headingCommand){
  const r=rig(),hand=S.mode==='float',f=FISH.find(f=>f.id===G.fish.species);
- if(G.onRack){G.hold=false;G.lift=false;G.steer=0;}
+ if(G.onRack){G.keySteer=0;G.hold=false;G.lift=false;G.steer=0;}
  G.timer+=dt;
+ const heavy=heavyFactor();
+ returnStep(heavy);
  G.surge-=dt;
- if(G.surge<=0){
-  G.surgeTime=.40+.85*G.energy;
-  G.surge=4.5+fightRandom()*5+4*(1-G.energy);
+ const launch=G.surge<=0;
+ if(launch){
+  if(G.bankPhase==='turn'){
+   G.bankPhase='burst';
+   G.surgeTime=.65+.5*G.burstReserve;
+   G.surge=3;
+  }else{
+   G.surgeTime=.40+.85*G.energy;
+   G.surge=4.5+fightRandom()*5+4*(1-G.energy);
+  }
   if(G.distance<14)waterSound(G.distance<6?'splash':'swish');
  }
  G.surgeTime=Math.max(0,G.surgeTime-dt);
  const run=G.surgeTime>0;
+ if(G.bankPhase==='burst'&&!run)G.bankPhase='spent';
  const settingHook=hand&&G.strikeLiftLeft>0;
  if(settingHook)G.strikeLiftLeft=Math.max(0,G.strikeLiftLeft-dt);
  const lift=hand?(G.hold||settingHook):G.lift;
  const poseBlend=1-Math.exp(-dt*12);
- G.steerPose=(G.steerPose||0)+((G.steer||0)-(G.steerPose||0))*poseBlend;
+ G.steerPose=(G.steerPose||0)+((G.keySteer||G.steer||0)-(G.steerPose||0))*poseBlend;
  const liftTarget=settingHook?1.45*clamp((handStrikeLiftTime-G.strikeLiftLeft)/.1,0,1):Number(!!lift);
  G.liftPose=(G.liftPose||0)+(liftTarget-(G.liftPose||0))*poseBlend;
  // A loaded bottom rig keeps paying out as the fish settles after a run.
@@ -1892,13 +2391,28 @@ function fightStep(dt,instant=false,headingCommand){
  const effort=G.runPressure*reserve;
  const phase=G.headingSeed||0;
  const cruise=1+.055*Math.sin(G.timer*3.7+phase)+.025*Math.sin(G.timer*2.03-phase*.6);
- G.swimForce=G.fish.weight*2*(f.force/.8)*(.12+.88*G.energy)*cruise*(1+.32*effort);
- const along=fishHeading(dt,run,headingCommand);
+ // A tired fish offers less sustained resistance. Its short escape impulse
+ // still acts through the normal line, drag and spool solver.
+ const tired=heavy*clamp((.16-G.energy)/.10,0,1);
+ const thrust=.12+.88*G.energy-.056*tired;
+ const escape=G.bankPhase==='burst'?1.85*heavy*effort:0;
+ G.swimForce=G.fish.weight*(2*(f.force/.8)*thrust*cruise*(1+.32*effort)+escape);
+ const priorSide=G.side||0;
+ const drive=heavy?workFish(dt,heavy,run,launch):1;
+ const bankHeading=G.bankPhase==='turn'?G.bankSide*.85:G.bankPhase==='burst'?G.bankSide*.18:undefined;
+ const headingForce=fishHeading(dt,run,headingCommand??bankHeading);
+ if(heavy){
+  const speed=dt>0?(G.side-priorSide)*2.8/dt:0;
+  G.crossSpeed=speed+((G.crossSpeed||0)-speed)*Math.exp(-dt*8);
+ }
+ const along=headingForce>0?headingForce*drive:headingForce;
  const force=Math.max(0,along);
- G.burstReserve=clamp(reserve+dt*(run?-.22:.11*(1-reserve)),0,1);
+ G.burstReserve=clamp(reserve+dt*(G.bankPhase==='burst'?-.48:run?-.22:.11*(1-reserve)),0,1);
  // Work against transmitted load costs stamina; gear only enters through actual load.
  const exertion=clamp((G.load||0)/Math.max(.1,G.swimForce),0,1);
- G.energy=Math.max(.06,G.energy-dt*(.009+.018*exertion+.018*effort));
+ const spent=.009+.018*exertion+.018*effort;
+ // Rest replaces the normal drain, without exceeding full stamina.
+ G.energy=heavy&&G.resting?Math.min(1,G.energy+dt*.024*heavy):Math.max(.06,G.energy-dt*spent);
  // Shore position is bounded. Moving forward gives the fixed-line rig extra reach.
  const oldPosition=G.position||0;
  const desiredPosition=hand?(G.walkTarget||0):0;
@@ -1909,7 +2423,9 @@ function fightStep(dt,instant=false,headingCommand){
 
  if(!hand){
   reelFightStep(dt,instant,r,along,run);
-  G.flexLoad=instant?G.load:G.load+((G.flexLoad??G.load)-G.load)*Math.exp(-dt*8);
+  // Keep the loaded blank damped, but follow loss of contact promptly.
+  const releaseRate=G.looseLine>.001?22:8;
+  G.flexLoad=instant?G.load:G.load+((G.flexLoad??G.load)-G.load)*Math.exp(-dt*releaseRate);
  }else{
   const previousSlack=G.looseLine||0;
   const slack=previousSlack>.001?Math.max(0,previousSlack+step*(step>0?.6:1)):0;
@@ -1952,10 +2468,26 @@ function fightStep(dt,instant=false,headingCommand){
   G.playtest.peakLoadKgf=Math.max(G.playtest.peakLoadKgf??0,G.load);
   if(!hand&&S.locked)G.playtest.lockedDuringFight=true;
  }
+ if(heavy)G.farthest=Math.max(G.farthest||0,G.distance);
+ const record=G.playtest||G.practice;
+ if(heavy&&record){
+  const c=record.control??={runs:0,bracedRuns:0,lifts:0,timedLifts:0,restSeconds:0,pressureSeconds:0,peakDistanceM:0};
+  if(launch){c.runs++;if(G.brace>.3)c.bracedRuns++;}
+  if(G.returning)c.returnSeconds=(c.returnSeconds||0)+dt;
+  if(G.leading>.3)c.leadSeconds=(c.leadSeconds||0)+dt;
+  if(G.bankPhase==='burst'){
+   if(launch){c.bankBraced=Number(G.brace>.3);c.bankSlipM=0;}
+   c.bankSlipM+=G.outSpeed*dt;
+  }
+  if(G.lift&&G.liftTime===dt){c.lifts++;if(G.pumping)c.timedLifts++;}
+  if(G.resting)c.restSeconds+=dt;
+  if(G.turnLoad>.32)c.pressureSeconds+=dt;
+  c.peakDistanceM=G.farthest;
+ }
  G.wakeClock=(G.wakeClock||0)+dt;
  if(G.wakeClock>.2&&G.fishDepth<.65){
   G.wakeClock=0;G.wake=G.wake||[];
-  G.wake.push({x:G.target.x+(G.side||0)*.2,z:G.distance,at:G.timer});
+  G.wake.push({x:waterEntryX(G),z:G.distance,at:G.timer});
  }
  if(G.wake)G.wake=G.wake.filter(point=>G.timer-point.at<2);
  const contact=lineContact();
@@ -1975,7 +2507,7 @@ function fightStep(dt,instant=false,headingCommand){
  if(G.timer>=G.hookLossAt)return idle('鱼甩脱了，鱼钩和鱼的体型不合。');
  if(bottom&&G.slack>=bottomSlackLimit)return idle('底竿持续松线，鱼脱钩了。');
  if(!bottom&&!G.gentle&&G.slack>6)return idle('鱼线持续失去张力，鱼脱钩了。');
- if(!hand&&G.spoolExhausted)return idle('线杯被拉空，已放出 '+spoolCapacity+' m，鱼逃走了。');
+ if(!hand&&G.spoolExhausted)return idle('线杯被拉空，已放出 '+r.capacity+' m，鱼逃走了。');
  if(!G.onRack&&G.hold&&!settingHook&&G.distance<=(hand?1.1:1.8)&&G.looseLine<=.02&&G.load>.025)land();
 
 }
@@ -1990,7 +2522,7 @@ function rigHUD(){const c=G.state!=='idle'&&G.castNote?G.castNote:spotContext(),
  if(fighting){
   const percent=limit=>Math.round(100*G.load/limit)+'%';
   $('telemetry').textContent+='\n当前负载　竿 '+percent(equipment.rod)+'　线 '+percent(equipment.line)+(S.mode==='float'?'':'　轮 '+percent(equipment.mechanism));
-  if(S.mode!=='float')$('telemetry').textContent+='\n摇回 '+G.reelSpeed.toFixed(1)+' / 滑出 '+G.outSpeed.toFixed(1)+' m/s';
+  if(S.mode!=='float')$('telemetry').textContent+='\n摇回 '+G.reelSpeed.toFixed(1)+' / 滑出 '+G.outSpeed.toFixed(1)+' m/s · 放线 '+displayNumber(G.lineOut)+' / '+equipment.capacity+' m';
  }
  if(fighting&&S.mode==='float')$('telemetry').textContent+='\n向水边前移 '+(G.position||0).toFixed(1)+' / 1.6 m';
  if(fighting&&G.looseLine>.001)$('telemetry').textContent+=' · 余线 '+(G.looseLine<.05?'不足 0.1':displayNumber(G.looseLine))+' m';
@@ -2042,13 +2574,20 @@ canvas.addEventListener('wheel',e=>{
 },{passive:false});
 document.addEventListener('keydown',e=>{if(e.key==='Shift'&&!modalType&&['fight','retrieve'].includes(G.state))G.lift=true;});document.addEventListener('keyup',e=>{if(e.key==='Shift')G.lift=false;});
 
-let last=0;function frame(ms){const dt=Math.min(.05,Math.max(0,(ms-last)/1000));last=ms;if(rodComparison){drawRodComparison(ms/1000);requestAnimationFrame(frame);return;}if(reviewMode){
+let last=0;function frame(ms){const dt=Math.min(.05,Math.max(0,(ms-last)/1000));last=ms;
+ if(bellDrill){
+  if(!document.hidden)stepBellDrill(dt);
+  paint(ms/1000);requestAnimationFrame(frame);return;
+ }
+ if(rodComparison){drawRodComparison(ms/1000);requestAnimationFrame(frame);return;}if(reviewMode){
  if(reviewReady&&!document.hidden&&!modalType){reviewCarry+=dt;while(reviewCarry>=1/60){reviewStep(1/60);reviewCarry-=1/60;}}
  renderHUD();
 }else{tickRack(dt);update(dt);}
  if(!document.hidden&&!modalType&&S.mode!=='float'&&G.hold){
   const speed=G.state==='fight'?G.reelSpeed:G.state==='retrieve'?1.4+S.speed*.9:0;
-  G.crankAngle=((G.crankAngle||0)+dt*Math.min(15,(speed||0)*7))%(Math.PI*2);
+  // The handle follows winding, even if the spool is simultaneously slipping.
+  const angularSpeed=G.state==='fight'?15*speed/rig().speed:Math.min(15,speed*7);
+  G.crankAngle=((G.crankAngle||0)+dt*angularSpeed)%(Math.PI*2);
  }
  updateLineSound(dt);mixAudio(dt);rackLabels();
  if(reviewMode&&reviewBlind){['左底竿','中底竿','手竿'].forEach((name,i)=>{$('slot'+i).textContent=name;});$('action').textContent='操作';}
